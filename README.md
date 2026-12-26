@@ -86,6 +86,12 @@ Instructors open **Assessments** for an assigned offering, choose **Grades** for
 
 The entry page previews the learning outcomes mapped to that assessment using the student's saved scores. It uses the assessment-to-LO mapping weights, omits missing grades and includes zero scores. The graded assessment count shows coverage. The preview displays one decimal place and recalculates from saved records on each visit.
 
+## Student dashboard
+
+Sign in as a student to see enrolled courses and assessment grades. Select a term and choose **Apply** to filter the course list. **Not entered** indicates a missing grade. A recorded zero appears as 0.00. Expand a course to see its learning outcomes and coverage.
+
+The program outcome section covers all enrolled terms, even when the course list is filtered. Expand an outcome to read its official description. Select **My outcomes** for the full outcome list.
+
 ## Outcome calculations
 
 Students select **My outcomes** to see their department's program outcomes and the learning outcomes for their enrolled offerings. The page reads current grades and mappings on each visit. Each enrolled offering contributes separately, including a repeated course in another term.

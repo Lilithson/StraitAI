@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db import transaction
-from django.db.models import OuterRef, Subquery
+from django.db.models import OuterRef, Prefetch, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -51,15 +51,40 @@ def access_denied(request):
 
 
 @login_required
+@require_safe
 def student_dashboard(request):
     if not request.user.groups.filter(name="Student").exists():
         return render(request, "403.html", status=403)
+    student = StudentProfile.objects.select_related("department").filter(user=request.user).first()
+    grades = Grade.objects.filter(enrollment__student=student, assessment_id=OuterRef("pk"))
+    assessments = Assessment.objects.annotate(student_score=Subquery(grades.values("score")))
     enrollments = (
-        Enrollment.objects.filter(student__user=request.user)
+        Enrollment.objects.filter(student=student)
         .select_related("offering__course", "offering__term")
+        .prefetch_related(Prefetch("offering__assessments", queryset=assessments))
         .order_by("-offering__term__start_date", "offering__course__code")
     )
-    return render(request, "academics/student_dashboard.html", {"enrollments": enrollments})
+    terms = {str(row.offering.term_id): row.offering.term for row in enrollments}
+    selected_term = terms.get(request.GET.get("term"))
+    if selected_term:
+        enrollments = [row for row in enrollments if row.offering.term_id == selected_term.pk]
+
+    learning_scores, program_scores = student_scores(student) if student else ([], [])
+    scores_by_offering = {}
+    for item in learning_scores:
+        scores_by_offering.setdefault(item.outcome.offering_id, []).append(item)
+    for row in enrollments:
+        row.learning_scores = scores_by_offering.get(row.offering_id, [])
+    return render(
+        request,
+        "academics/student_dashboard.html",
+        {
+            "enrollments": enrollments,
+            "terms": terms.values(),
+            "selected_term": selected_term,
+            "program_scores": program_scores,
+        },
+    )
 
 
 @login_required
