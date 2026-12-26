@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -139,6 +141,61 @@ class LearningOutcome(models.Model):
 
     def __str__(self):
         return f"{self.offering} LO {self.number}"
+
+
+class Assessment(models.Model):
+    offering = models.ForeignKey(
+        CourseOffering, on_delete=models.PROTECT, related_name="assessments"
+    )
+    title = models.CharField(max_length=200)
+    weight = models.DecimalField(
+        max_digits=7, decimal_places=4,
+        validators=[MinValueValidator(Decimal("0.0001")), MaxValueValidator(100)],
+    )
+
+    class Meta:
+        ordering = ("title",)
+        constraints = [
+            models.UniqueConstraint(fields=("offering", "title"), name="unique_offering_assessment"),
+            models.CheckConstraint(
+                condition=models.Q(weight__gt=0, weight__lte=100), name="valid_assessment_weight"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.offering} — {self.title}"
+
+
+class AssessmentLOMapping(models.Model):
+    assessment = models.ForeignKey(Assessment, on_delete=models.PROTECT, related_name="mappings")
+    learning_outcome = models.ForeignKey(
+        LearningOutcome, on_delete=models.PROTECT, related_name="assessment_mappings"
+    )
+    weight = models.DecimalField(
+        max_digits=7, decimal_places=4,
+        validators=[MinValueValidator(Decimal("0.0001")), MaxValueValidator(100)],
+    )
+
+    class Meta:
+        ordering = ("learning_outcome__number",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("assessment", "learning_outcome"), name="unique_assessment_lo_mapping"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(weight__gt=0, weight__lte=100), name="valid_assessment_lo_weight"
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.assessment_id and self.learning_outcome_id:
+            if self.assessment.offering_id != self.learning_outcome.offering_id:
+                raise ValidationError({"learning_outcome": "Choose an outcome from this offering."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
 
 
 class StudentProfile(models.Model):

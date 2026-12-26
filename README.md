@@ -68,6 +68,12 @@ Course codes are unique within a department. Each course can have one offering p
 
 Sign in as an instructor and select an assigned course and term. Enter a positive outcome number and a description, then select **Save outcome**. Use **Edit LO** to revise an existing outcome. Numbers must be unique within the offering. Another offering can reuse the same numbers. Reassigning the offering transfers access to its outcomes to the new instructor.
 
+## Assessments and learning outcome mappings
+
+On the instructor dashboard, choose **Assessments** for an assigned offering. Enter a title and assessment weight. Titles must be unique within that offering. Select **Map learning outcomes** to link the assessment to one or more outcomes from the same offering. Each pair has one mapping weight. Use the edit links to revise either record.
+
+The assessment weight records the assessment's relative share of the course grade. The mapping weight records how strongly the assessment contributes to a particular learning outcome. Enter positive values up to 100 with up to four decimal places. Use a consistent scale for weights that contribute to the same outcome. For example, 0.6 and 0.4 express the same ratio as 60 and 40.
+
 ## Enrollment management
 
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.
