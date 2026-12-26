@@ -11,9 +11,10 @@ from academics.forms import (
     AssessmentForm, AssessmentLOMappingForm, GradeForm, LearningOutcomeForm, LOPOMappingForm,
 )
 from academics.models import (
-    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, Grade, LearningOutcome, LOPOMapping,
+    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, Grade, LearningOutcome,
+    LOPOMapping, StudentProfile,
 )
-from outcomes.calculations import weighted_average
+from outcomes.services import learning_score, student_scores
 
 
 class RoleLoginView(LoginView):
@@ -59,6 +60,20 @@ def student_dashboard(request):
         .order_by("-offering__term__start_date", "offering__course__code")
     )
     return render(request, "academics/student_dashboard.html", {"enrollments": enrollments})
+
+
+@login_required
+@require_safe
+def student_outcomes(request):
+    if not request.user.groups.filter(name="Student").exists():
+        return render(request, "403.html", status=403)
+    student = get_object_or_404(StudentProfile.objects.select_related("department"), user=request.user)
+    learning_scores, program_scores = student_scores(student)
+    return render(
+        request,
+        "academics/student_outcomes.html",
+        {"learning_scores": learning_scores, "program_scores": program_scores},
+    )
 
 
 @login_required
@@ -190,19 +205,7 @@ def learning_outcome_preview(enrollment, assessment):
     outcomes = assessment.mappings.select_related("learning_outcome").prefetch_related(
         "learning_outcome__assessment_mappings"
     )
-    preview = []
-    for link in outcomes:
-        mappings = link.learning_outcome.assessment_mappings.all()
-        contributions = [(scores.get(mapping.assessment_id), mapping.weight) for mapping in mappings]
-        preview.append(
-            {
-                "outcome": link.learning_outcome,
-                "score": weighted_average(contributions),
-                "available": sum(score is not None for score, _ in contributions),
-                "total": len(contributions),
-            }
-        )
-    return preview
+    return [learning_score(link.learning_outcome, scores) for link in outcomes]
 
 
 @login_required

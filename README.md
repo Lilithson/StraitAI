@@ -86,6 +86,16 @@ Instructors open **Assessments** for an assigned offering, choose **Grades** for
 
 The entry page previews the learning outcomes mapped to that assessment using the student's saved scores. It uses the assessment-to-LO mapping weights, omits missing grades and includes zero scores. The graded assessment count shows coverage. The preview displays one decimal place and recalculates from saved records on each visit.
 
+## Outcome calculations
+
+Students select **My outcomes** to see their department's program outcomes and the learning outcomes for their enrolled offerings. The page reads current grades and mappings on each visit. Each enrolled offering contributes separately, including a repeated course in another term.
+
+For each learning outcome, multiply each available grade by its assessment-to-LO mapping weight and divide the sum by the available weights. The assessment's overall course-grade weight is separate. For each program outcome, apply the same weighted mean to the contributing learning outcome scores using each LO-to-PO link's 1–5 weight. There is no extra course multiplier.
+
+Missing scores contribute neither a value nor a weight. A recorded zero counts. **No data** means no positive contributing weight. **Partial** indicates missing inputs, including missing assessments within a contributing learning outcome. The calculation retains decimal precision through both stages and displays one decimal place.
+
+For the Elif example, midterm 90 and project 80 yield LO 1 = 86.0 with weights 0.6 and 0.4, and LO 2 = 82.9 with weights 0.4 and 1. PO 1 uses both learning outcomes in a 2:1 ratio and displays 85.0. PO 2 uses LO 2 alone and displays 82.9.
+
 ## Enrollment management
 
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.
