@@ -33,6 +33,16 @@ urlpatterns = [
         name="assessment-edit",
     ),
     path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/",
+        views.assessment_grades,
+        name="assessment-grades",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/<int:enrollment_id>/",
+        views.grade_entry,
+        name="grade-entry",
+    ),
+    path(
         "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/mappings/",
         views.assessment_mappings,
         name="assessment-mappings",
