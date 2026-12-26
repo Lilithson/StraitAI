@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Department workspace | StraitAI{% endblock %}
+{% block content %}<section><h1>Department workspace</h1><h2>Your departments</h2><ul>{% for department in departments %}<li>{{ department.code }} — {{ department.name }}</li>{% empty %}<li>No assigned departments.</li>{% endfor %}</ul></section>{% endblock %}

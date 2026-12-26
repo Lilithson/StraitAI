@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Student workspace | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <h1>Student workspace</h1>
+  <a href="{% url 'student-profile' user.pk %}">My profile</a>
+</section>
+{% endblock %}
