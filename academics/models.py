@@ -283,3 +283,29 @@ class Enrollment(models.Model):
                 raise ValidationError({"student": "Student must be active and in the Student group."})
             if self.offering_id and self.student.department_id != self.offering.course.department_id:
                 raise ValidationError({"student": "Select a student from the offering's department."})
+
+
+class Grade(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="grades")
+    assessment = models.ForeignKey(Assessment, on_delete=models.PROTECT, related_name="grades")
+    score = models.DecimalField(
+        max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(100)]
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("enrollment", "assessment"), name="unique_enrollment_assessment_grade"
+            ),
+            models.CheckConstraint(condition=models.Q(score__range=(0, 100)), name="valid_grade_score"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.enrollment_id and self.assessment_id:
+            if self.enrollment.offering_id != self.assessment.offering_id:
+                raise ValidationError({"enrollment": "Select an enrollment in the assessment's offering."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)

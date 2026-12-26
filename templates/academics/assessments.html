@@ -11,6 +11,7 @@
         <strong>{{ assessment.title }}</strong> · Assessment weight {{ assessment.weight }}
         <a href="{% url 'assessment-edit' offering.pk assessment.pk %}">Edit {{ assessment.title }}</a>
         <a href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Map learning outcomes</a>
+        <a href="{% url 'assessment-grades' offering.pk assessment.pk %}">Grades for {{ assessment.title }}</a>
       </li>
     {% empty %}
       <li>No assessments yet.</li>

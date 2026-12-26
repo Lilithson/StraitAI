@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Assessment grades | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'assessments' offering.pk %}">Assessments</a>
+  <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
+  <h2>Grades</h2>
+  <ul>
+    {% for enrollment in roster %}
+      <li>
+        <strong>{{ enrollment.student.student_number }}</strong> · {{ enrollment.student.user.get_full_name }}
+        · {{ enrollment.score|default_if_none:"Not entered" }}
+        <a href="{% url 'grade-entry' offering.pk assessment.pk enrollment.pk %}">
+          {% if enrollment.score is None %}Enter{% else %}Edit{% endif %} grade for {{ enrollment.student.student_number }}
+        </a>
+      </li>
+    {% empty %}
+      <li>No enrolled students.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

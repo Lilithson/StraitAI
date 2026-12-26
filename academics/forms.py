@@ -1,6 +1,25 @@
 from django import forms
 
-from .models import Assessment, AssessmentLOMapping, LearningOutcome, LOPOMapping
+from .models import Assessment, AssessmentLOMapping, Grade, LearningOutcome, LOPOMapping
+
+
+class GradeForm(forms.ModelForm):
+    original_score = forms.DecimalField(required=False, widget=forms.HiddenInput)
+
+    class Meta:
+        model = Grade
+        fields = ("score",)
+        help_texts = {"score": "Enter a score from 0 to 100 with up to two decimal places."}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial["original_score"] = self.instance.score
+
+    def clean(self):
+        cleaned = super().clean()
+        if "original_score" in cleaned and cleaned["original_score"] != self.instance.score:
+            raise forms.ValidationError("Grade changed since you opened this page. Reload before saving.")
+        return cleaned
 
 
 class LearningOutcomeForm(forms.ModelForm):

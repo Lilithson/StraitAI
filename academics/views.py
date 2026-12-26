@@ -1,15 +1,19 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db import transaction
+from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 
-from academics.forms import AssessmentForm, AssessmentLOMappingForm, LearningOutcomeForm, LOPOMappingForm
-from academics.models import (
-    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, LearningOutcome, LOPOMapping,
+from academics.forms import (
+    AssessmentForm, AssessmentLOMappingForm, GradeForm, LearningOutcomeForm, LOPOMappingForm,
 )
+from academics.models import (
+    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, Grade, LearningOutcome, LOPOMapping,
+)
+from outcomes.calculations import weighted_average
 
 
 class RoleLoginView(LoginView):
@@ -128,6 +132,77 @@ def assessments(request, offering_id, assessment_id=None):
         "academics/assessments.html",
         {"offering": offering, "assessments": offering.assessments.all(), "form": form},
     )
+
+
+@login_required
+@require_safe
+def assessment_grades(request, offering_id, assessment_id):
+    if not request.user.groups.filter(name="Instructor").exists():
+        return render(request, "403.html", status=403)
+    offering = assigned_offering(request, offering_id)
+    assessment = get_object_or_404(offering.assessments, pk=assessment_id)
+    grades = assessment.grades.filter(enrollment_id=OuterRef("pk"))
+    roster = offering.enrollments.select_related("student__user").annotate(
+        score=Subquery(grades.values("score"))
+    )
+    return render(
+        request,
+        "academics/assessment_grades.html",
+        {"offering": offering, "assessment": assessment, "roster": roster},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def grade_entry(request, offering_id, assessment_id, enrollment_id):
+    if not request.user.groups.filter(name="Instructor").exists():
+        return render(request, "403.html", status=403)
+    offering = assigned_offering(request, offering_id)
+    assessment = get_object_or_404(offering.assessments, pk=assessment_id)
+    enrollments = offering.enrollments.select_related("student__user")
+
+    if request.method == "POST":
+        enrollments = enrollments.select_for_update(of=("self",))
+    enrollment = get_object_or_404(enrollments, pk=enrollment_id)
+    grade = assessment.grades.filter(enrollment=enrollment).first()
+    if grade is None:
+        grade = Grade(assessment=assessment, enrollment=enrollment)
+    form = GradeForm(request.POST if request.method == "POST" else None, instance=grade)
+    if form.is_valid():
+        form.save()
+        return redirect("assessment-grades", offering_id=offering.pk, assessment_id=assessment.pk)
+    return render(
+        request,
+        "academics/grade_entry.html",
+        {
+            "offering": offering,
+            "assessment": assessment,
+            "enrollment": enrollment,
+            "form": form,
+            "preview": learning_outcome_preview(enrollment, assessment),
+        },
+    )
+
+
+def learning_outcome_preview(enrollment, assessment):
+    scores = dict(enrollment.grades.values_list("assessment_id", "score"))
+    outcomes = assessment.mappings.select_related("learning_outcome").prefetch_related(
+        "learning_outcome__assessment_mappings"
+    )
+    preview = []
+    for link in outcomes:
+        mappings = link.learning_outcome.assessment_mappings.all()
+        contributions = [(scores.get(mapping.assessment_id), mapping.weight) for mapping in mappings]
+        preview.append(
+            {
+                "outcome": link.learning_outcome,
+                "score": weighted_average(contributions),
+                "available": sum(score is not None for score, _ in contributions),
+                "total": len(contributions),
+            }
+        )
+    return preview
 
 
 @login_required

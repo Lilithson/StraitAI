@@ -80,8 +80,14 @@ Instructors select **Program outcome mappings** for an assigned offering. Choose
 
 Department heads select **Review program outcome mappings** beside a department on their dashboard. The read-only list shows the course, term, both outcome descriptions and contribution weight across the department's offerings.
 
+## Grade entry
+
+Instructors open **Assessments** for an assigned offering, choose **Grades** for an assessment and select an enrolled student. Enter a score from 0 to 100 with up to two decimal places. A missing grade appears as **Not entered**. Use **Edit grade** to change a saved score. If the grade changed since the form opened, reload it before saving.
+
+The entry page previews the learning outcomes mapped to that assessment using the student's saved scores. It uses the assessment-to-LO mapping weights, omits missing grades and includes zero scores. The graded assessment count shows coverage. The preview displays one decimal place and recalculates from saved records on each visit.
+
 ## Enrollment management
 
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.
 
-Each student can enroll once per offering. Students see their own courses and terms on their dashboard. Removing an enrollment removes that course from the dashboard.
+Each student can enroll once per offering. Students see their own courses and terms on their dashboard. Removing an enrollment removes that course from the dashboard. A saved grade protects its enrollment and assessment from deletion.
