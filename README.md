@@ -48,6 +48,26 @@ python manage.py test
 
 GitHub Actions runs these checks against PostgreSQL on pushes and pull requests. Workflow results must be verified in GitHub after publishing.
 
+## Synthetic demo
+
+Use a dedicated local PostgreSQL database. After migrations, run:
+
+```text
+python manage.py seed_demo
+python manage.py changepassword demo_elif
+```
+
+The command creates four accounts with unusable passwords. Set a local password interactively for each account you want to use. Repeating the command reuses matching records and preserves passwords. A conflict rolls back the import without overwriting edited data.
+
+| Account | Demo workflow |
+| --- | --- |
+| `demo_head` | Review CSE program mappings and manage enrollments. |
+| `demo_instructor` | Inspect both offerings, edit mappings and enter grades. |
+| `demo_elif` | View CSE311 with midterm 90 and project 80. PO 1 displays 85.0 and PO 2 displays 82.9. |
+| `demo_student` | Compare missing grades in CSE311 with the CSE321 quiz score of 72. |
+
+Run `python manage.py test academics.test_demo` to check the fixture and the normal write routes on PostgreSQL. The tests submit cross-offering IDs, duplicate mappings and invalid grades, then check the stored records. Two independent sessions also submit different scores for the same blank grade. The test verifies PostgreSQL's read-committed isolation, one saved grade and a stale-submission error for the other session.
+
 ## Academic catalog
 
 Create the Computer Engineering department with code `CSE` through Django admin. The official catalog uses the department code and outcome number together as the unique identifier, such as CSE PO 1. Run the import with:
