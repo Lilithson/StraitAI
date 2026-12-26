@@ -64,6 +64,10 @@ In Django admin, create the `Instructor` group, add an active instructor account
 
 Course codes are unique within a department. Each course can have one offering per term. To change the instructor, edit the offering. The course and term remain fixed. Course and offering forms restrict the department head to their own departments and eligible instructors.
 
+## Course learning outcomes
+
+Sign in as an instructor and select an assigned course and term. Enter a positive outcome number and a description, then select **Save outcome**. Use **Edit LO** to revise an existing outcome. Numbers must be unique within the offering. Another offering can reuse the same numbers. Reassigning the offering transfers access to its outcomes to the new instructor.
+
 ## Enrollment management
 
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.

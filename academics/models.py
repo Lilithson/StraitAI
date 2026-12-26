@@ -121,6 +121,26 @@ class CourseOffering(models.Model):
             raise ValidationError({"instructor": "Select an active instructor."})
 
 
+class LearningOutcome(models.Model):
+    offering = models.ForeignKey(
+        CourseOffering, on_delete=models.PROTECT, related_name="learning_outcomes"
+    )
+    number = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    description = models.TextField()
+
+    class Meta:
+        ordering = ("number",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("offering", "number"), name="unique_offering_lo_number"
+            ),
+            models.CheckConstraint(condition=models.Q(number__gte=1), name="positive_lo_number"),
+        ]
+
+    def __str__(self):
+        return f"{self.offering} LO {self.number}"
+
+
 class StudentProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
