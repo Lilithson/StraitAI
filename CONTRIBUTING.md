@@ -1,5 +1,7 @@
 # Contributing
 
+See the [team workflow](docs/scrum/team-workflow.md) for issue ownership, approval and integration steps.
+
 Work from `develop` on a feature branch linked to a real issue. Keep commits focused and reference the issue number. Target pull requests to `develop`. Review and verify CI before integration.
 
 Each student must understand, review and approve their own contribution before committing under their identity. Preserve existing authorship and history.
