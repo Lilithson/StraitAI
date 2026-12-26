@@ -4,6 +4,7 @@
 <section>
   <h1>Student workspace</h1>
   <a href="{% url 'student-profile' user.pk %}">My profile</a>
+  <a href="{% url 'student-outcomes' %}">My outcomes</a>
   <h2>Enrolled courses</h2>
   <ul>
     {% for enrollment in enrollments %}

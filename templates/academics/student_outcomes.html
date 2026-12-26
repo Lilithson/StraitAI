@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My outcomes | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'student-dashboard' %}">Student workspace</a>
+  <h1>My outcomes</h1>
+  <h2>Program outcomes</h2>
+  <ul>
+    {% for item in program_scores %}
+      <li>
+        <strong>PO {{ item.outcome.number }}</strong> {{ item.outcome.wording }}
+        {% include "academics/outcome_score.html" with unit="learning outcomes" %}
+      </li>
+    {% empty %}
+      <li>No program outcomes are configured for your department.</li>
+    {% endfor %}
+  </ul>
+  <h2>Learning outcomes</h2>
+  <ul>
+    {% for item in learning_scores %}
+      <li>
+        <strong>{{ item.outcome.offering.course.code }} · {{ item.outcome.offering.term.name }} · LO {{ item.outcome.number }}</strong>
+        {{ item.outcome.description }}
+        {% include "academics/outcome_score.html" with unit="assessments" %}
+      </li>
+    {% empty %}
+      <li>No learning outcomes are available for your enrolled courses.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
