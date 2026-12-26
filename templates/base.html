@@ -9,14 +9,15 @@
     * { box-sizing: border-box; }
     body { margin: 0; }
     header { background: #102d46; color: white; padding: 1rem max(1rem, calc((100vw - 62rem)/2)); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    a { color: #087f86; }
+    a { color: #006b73; }
     header a { color: white; text-decoration: none; font-weight: 700; }
     main { width: min(62rem, calc(100% - 2rem)); margin: 2rem auto; }
     section { background: white; border: 1px solid #d8e1e4; border-radius: .6rem; padding: 1.5rem; }
     label { display: block; margin: 1rem 0 .35rem; font-weight: 600; }
     input { max-width: 100%; padding: .65rem; border: 1px solid #526775; border-radius: .25rem; }
     button { background: #087f86; color: white; border: 0; border-radius: .25rem; padding: .65rem 1rem; font: inherit; cursor: pointer; }
-    :focus-visible { outline: 3px solid #e7a93b; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #1764a5; outline-offset: 3px; }
+    header :focus-visible { outline-color: #ffcf6b; }
     .error { color: #9d2633; }
     nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
     header { flex-wrap: wrap; }
@@ -24,6 +25,7 @@
     .skip:focus { top: .5rem; }
     dd, nav span { overflow-wrap: anywhere; }
   </style>
+  {% block page_styles %}{% endblock %}
 </head>
 <body>
   <a href="#content" class="skip">Skip to content</a>
