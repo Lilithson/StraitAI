@@ -143,6 +143,40 @@ class LearningOutcome(models.Model):
         return f"{self.offering} LO {self.number}"
 
 
+class LOPOMapping(models.Model):
+    learning_outcome = models.ForeignKey(
+        LearningOutcome, on_delete=models.PROTECT, related_name="program_mappings"
+    )
+    program_outcome = models.ForeignKey(
+        ProgramOutcome, on_delete=models.PROTECT, related_name="learning_mappings"
+    )
+    weight = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+
+    class Meta:
+        ordering = ("learning_outcome__number", "program_outcome__number")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("learning_outcome", "program_outcome"), name="unique_lo_po_mapping"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(weight__range=(1, 5)), name="valid_lo_po_weight"
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.learning_outcome_id and self.program_outcome_id:
+            department_id = self.learning_outcome.offering.course.department_id
+            if self.program_outcome.department_id != department_id:
+                raise ValidationError({"program_outcome": "Choose an outcome from the course department."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
+
+
 class Assessment(models.Model):
     offering = models.ForeignKey(
         CourseOffering, on_delete=models.PROTECT, related_name="assessments"

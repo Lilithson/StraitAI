@@ -4,11 +4,11 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 
-from academics.forms import AssessmentForm, AssessmentLOMappingForm, LearningOutcomeForm
+from academics.forms import AssessmentForm, AssessmentLOMappingForm, LearningOutcomeForm, LOPOMappingForm
 from academics.models import (
-    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, LearningOutcome,
+    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, LearningOutcome, LOPOMapping,
 )
 
 
@@ -156,6 +156,52 @@ def assessment_mappings(request, offering_id, assessment_id, mapping_id=None):
             "mappings": assessment.mappings.select_related("learning_outcome"),
             "form": form,
         },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def program_mappings(request, offering_id, mapping_id=None):
+    if not request.user.groups.filter(name="Instructor").exists():
+        return render(request, "403.html", status=403)
+    offering = assigned_offering(request, offering_id)
+    mappings = LOPOMapping.objects.filter(learning_outcome__offering=offering).select_related(
+        "learning_outcome", "program_outcome"
+    )
+    mapping = None
+    if mapping_id is not None:
+        mapping = get_object_or_404(mappings, pk=mapping_id)
+    form = LOPOMappingForm(
+        request.POST if request.method == "POST" else None, offering=offering, instance=mapping
+    )
+    if form.is_valid():
+        form.save()
+        return redirect("program-mappings", offering_id=offering.pk)
+    return render(
+        request,
+        "academics/program_mappings.html",
+        {"offering": offering, "mappings": mappings, "form": form},
+    )
+
+
+@login_required
+@require_safe
+def department_mappings(request, department_id):
+    department = get_object_or_404(Department, pk=department_id, head=request.user)
+    mappings = LOPOMapping.objects.filter(
+        learning_outcome__offering__course__department=department,
+        program_outcome__department=department,
+    ).select_related(
+        "learning_outcome__offering__course", "learning_outcome__offering__term", "program_outcome"
+    ).order_by(
+        "-learning_outcome__offering__term__start_date",
+        "learning_outcome__offering__course__code",
+        "learning_outcome__number",
+        "program_outcome__number",
+    )
+    return render(
+        request, "academics/department_mappings.html", {"department": department, "mappings": mappings}
     )
 
 

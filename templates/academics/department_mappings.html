@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Department mappings | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'department-dashboard' %}">Your departments</a>
+  <h1>{{ department.name }} · Program outcome mappings</h1>
+  {% include "academics/program_mapping_list.html" %}
+</section>
+{% endblock %}

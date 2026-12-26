@@ -10,6 +10,7 @@
         <strong>{{ offering.course.code }} · {{ offering.course.title }} · {{ offering.term.name }}</strong>
         <a href="{% url 'learning-outcomes' offering.pk %}">Learning outcomes</a>
         <a href="{% url 'assessments' offering.pk %}">Assessments</a>
+        <a href="{% url 'program-mappings' offering.pk %}">Program outcome mappings</a>
       </li>
     {% empty %}
       <li>No assigned courses. Contact your department head about course assignments.</li>

@@ -74,6 +74,12 @@ On the instructor dashboard, choose **Assessments** for an assigned offering. En
 
 The assessment weight records the assessment's relative share of the course grade. The mapping weight records how strongly the assessment contributes to a particular learning outcome. Enter positive values up to 100 with up to four decimal places. Use a consistent scale for weights that contribute to the same outcome. For example, 0.6 and 0.4 express the same ratio as 60 and 40.
 
+## Program outcome mappings
+
+Instructors select **Program outcome mappings** for an assigned offering. Choose a learning outcome from that offering, a program outcome from its department and a whole-number contribution weight from 1 to 5. Each pair can appear once. Use **Edit** to revise the link or its weight. The contribution applies to that learning outcome and program outcome pair.
+
+Department heads select **Review program outcome mappings** beside a department on their dashboard. The read-only list shows the course, term, both outcome descriptions and contribution weight across the department's offerings.
+
 ## Enrollment management
 
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.

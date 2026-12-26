@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Assessment, AssessmentLOMapping, LearningOutcome
+from .models import Assessment, AssessmentLOMapping, LearningOutcome, LOPOMapping
 
 
 class LearningOutcomeForm(forms.ModelForm):
@@ -16,6 +16,23 @@ class LearningOutcomeForm(forms.ModelForm):
         if outcomes.exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("This outcome number is already used in this offering.")
         return number
+
+
+class LOPOMappingForm(forms.ModelForm):
+    class Meta:
+        model = LOPOMapping
+        fields = ("learning_outcome", "program_outcome", "weight")
+        labels = {"weight": "Contribution weight"}
+        help_texts = {"weight": "Enter a whole number from 1 to 5."}
+
+    def __init__(self, *args, offering, **kwargs):
+        super().__init__(*args, **kwargs)
+        learning_outcome = self.fields["learning_outcome"]
+        learning_outcome.queryset = offering.learning_outcomes.all()
+        learning_outcome.label_from_instance = lambda lo: f"LO {lo.number} — {lo.description}"
+        program_outcome = self.fields["program_outcome"]
+        program_outcome.queryset = offering.course.department.program_outcomes.all()
+        program_outcome.label_from_instance = lambda po: f"PO {po.number} — {po.wording}"
 
 
 class AssessmentForm(forms.ModelForm):

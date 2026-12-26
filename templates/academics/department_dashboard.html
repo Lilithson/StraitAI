@@ -6,7 +6,10 @@
   <h2>Your departments</h2>
   <ul>
     {% for department in departments %}
-      <li>{{ department.code }} — {{ department.name }}</li>
+      <li>
+        {{ department.code }} — {{ department.name }}
+        <a href="{% url 'department-mappings' department.pk %}">Review program outcome mappings</a>
+      </li>
     {% endfor %}
   </ul>
   {% if user.is_staff %}
