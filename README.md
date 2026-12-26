@@ -47,3 +47,13 @@ python manage.py test
 ```
 
 GitHub Actions runs these checks against PostgreSQL on pushes and pull requests. Workflow results must be verified in GitHub after publishing.
+
+## Academic catalog
+
+Create the Computer Engineering department with code `CSE` through Django admin. The official catalog uses the department code and outcome number together as the unique identifier, such as CSE PO 1. Run the import with:
+
+```text
+python manage.py seed_outcomes CSE
+```
+
+Assign a staff account as the department head. That account can manage its department's outcomes and the shared academic terms through Django admin. Heads can edit outcome wording. Only a superuser can change an existing outcome's department or number, or delete an outcome. The seed command preserves existing records and stops if their wording differs from the official catalog.
