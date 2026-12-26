@@ -63,3 +63,9 @@ Assign a staff account as the department head. That account can manage its depar
 In Django admin, create the `Instructor` group, add an active instructor account to it and create an instructor profile for that user. A department head can then create a course in their department and assign the instructor to an offering for a shared academic term.
 
 Course codes are unique within a department. Each course can have one offering per term. To change the instructor, edit the offering. The course and term remain fixed. Course and offering forms restrict the department head to their own departments and eligible instructors.
+
+## Enrollment management
+
+As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.
+
+Each student can enroll once per offering. Students see their own courses and terms on their dashboard. Removing an enrollment removes that course from the dashboard.

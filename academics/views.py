@@ -4,7 +4,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from academics.models import Department
+from academics.models import Department, Enrollment
 
 
 class RoleLoginView(LoginView):
@@ -44,7 +44,12 @@ def access_denied(request):
 def student_dashboard(request):
     if not request.user.groups.filter(name="Student").exists():
         return render(request, "403.html", status=403)
-    return render(request, "academics/student_dashboard.html")
+    enrollments = (
+        Enrollment.objects.filter(student__user=request.user)
+        .select_related("offering__course", "offering__term")
+        .order_by("-offering__term__start_date", "offering__course__code")
+    )
+    return render(request, "academics/student_dashboard.html", {"enrollments": enrollments})
 
 
 @login_required

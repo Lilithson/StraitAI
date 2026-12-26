@@ -119,3 +119,56 @@ class CourseOffering(models.Model):
         super().clean()
         if self.instructor_id and not InstructorProfile.eligible().filter(pk=self.instructor_id).exists():
             raise ValidationError({"instructor": "Select an active instructor."})
+
+
+class StudentProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="student_profile",
+    )
+    student_number = models.CharField(max_length=30, unique=True)
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="students")
+
+    def __str__(self):
+        return f"{self.student_number} — {self.user.get_username()}"
+
+    def clean(self):
+        super().clean()
+        if self.user_id and (
+            not self.user.is_active or not self.user.groups.filter(name="Student").exists()
+        ):
+            raise ValidationError({"user": "Student must be active and in the Student group."})
+
+
+class Enrollment(models.Model):
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.PROTECT,
+        related_name="enrollments",
+    )
+    offering = models.ForeignKey(
+        CourseOffering,
+        on_delete=models.PROTECT,
+        related_name="enrollments",
+    )
+
+    class Meta:
+        ordering = ("offering__course__code", "student__student_number")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("student", "offering"), name="unique_student_offering_enrollment"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.student.student_number} — {self.offering}"
+
+    def clean(self):
+        super().clean()
+        if self.student_id:
+            user = self.student.user
+            if not user.is_active or not user.groups.filter(name="Student").exists():
+                raise ValidationError({"student": "Student must be active and in the Student group."})
+            if self.offering_id and self.student.department_id != self.offering.course.department_id:
+                raise ValidationError({"student": "Select a student from the offering's department."})

@@ -7,6 +7,8 @@ from academics.models import (
     Department,
     InstructorProfile,
     ProgramOutcome,
+    Enrollment,
+    StudentProfile,
 )
 
 
@@ -190,4 +192,47 @@ class CourseOfferingAdmin(DepartmentScopedAdmin):
             kwargs["queryset"] = Course.objects.filter(department__head=request.user)
         if db_field.name == "instructor":
             kwargs["queryset"] = InstructorProfile.eligible().select_related("user")
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+@admin.register(StudentProfile)
+class StudentProfileAdmin(admin.ModelAdmin):
+    list_display = ("student_number", "user", "department")
+    search_fields = ("student_number", "user__username", "user__email")
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("user", "department") if obj else ()
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "user":
+            kwargs["queryset"] = db_field.remote_field.model.objects.filter(
+                is_active=True, groups__name="Student"
+            )
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+@admin.register(Enrollment)
+class EnrollmentAdmin(DepartmentScopedAdmin):
+    department_lookup = "offering__course__department"
+    list_display = ("student", "offering")
+    list_filter = (("offering__course__department", admin.RelatedOnlyFieldListFilter),)
+    search_fields = ("student__student_number", "student__user__username", "offering__course__code")
+    list_select_related = ("student__user", "offering__course__department", "offering__term")
+
+    def has_delete_permission(self, request, obj=None):
+        return self.has_view_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "student":
+            students = StudentProfile.objects.filter(
+                user__is_active=True, user__groups__name="Student"
+            ).select_related("user")
+            if not request.user.is_superuser:
+                students = students.filter(department__head=request.user)
+            kwargs["queryset"] = students
+        if db_field.name == "offering" and not request.user.is_superuser:
+            kwargs["queryset"] = CourseOffering.objects.filter(course__department__head=request.user)
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
