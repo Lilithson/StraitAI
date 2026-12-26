@@ -22,6 +22,26 @@ urlpatterns = [
         views.learning_outcomes,
         name="learning-outcome-edit",
     ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/",
+        views.assessments,
+        name="assessments",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/edit/",
+        views.assessments,
+        name="assessment-edit",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/mappings/",
+        views.assessment_mappings,
+        name="assessment-mappings",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/mappings/<int:mapping_id>/edit/",
+        views.assessment_mappings,
+        name="assessment-mapping-edit",
+    ),
     path("dashboard/department/", views.department_dashboard, name="department-dashboard"),
     path("admin/", admin.site.urls),
 ]

@@ -7,9 +7,9 @@
   <ul>
     {% for offering in offerings %}
       <li>
-        <a href="{% url 'learning-outcomes' offering.pk %}">
-          {{ offering.course.code }} · {{ offering.course.title }} · {{ offering.term.name }}
-        </a>
+        <strong>{{ offering.course.code }} · {{ offering.course.title }} · {{ offering.term.name }}</strong>
+        <a href="{% url 'learning-outcomes' offering.pk %}">Learning outcomes</a>
+        <a href="{% url 'assessments' offering.pk %}">Assessments</a>
       </li>
     {% empty %}
       <li>No assigned courses. Contact your department head about course assignments.</li>

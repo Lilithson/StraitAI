@@ -6,8 +6,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
-from academics.forms import LearningOutcomeForm
-from academics.models import CourseOffering, Department, Enrollment, LearningOutcome
+from academics.forms import AssessmentForm, AssessmentLOMappingForm, LearningOutcomeForm
+from academics.models import (
+    Assessment, AssessmentLOMapping, CourseOffering, Department, Enrollment, LearningOutcome,
+)
 
 
 class RoleLoginView(LoginView):
@@ -74,17 +76,21 @@ def instructor_dashboard(request):
     return render(request, "academics/instructor_dashboard.html", {"offerings": offerings})
 
 
+def assigned_offering(request, offering_id):
+    offerings = CourseOffering.objects.filter(instructor__user=request.user)
+    if request.method == "POST":
+        # Serialize changes to the same offering, including instructor reassignment.
+        offerings = offerings.select_for_update()
+    return get_object_or_404(offerings, pk=offering_id)
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def learning_outcomes(request, offering_id, outcome_id=None):
     if not request.user.groups.filter(name="Instructor").exists():
         return render(request, "403.html", status=403)
-    offerings = CourseOffering.objects.filter(instructor__user=request.user)
-    if request.method == "POST":
-        # Serialize changes to the same offering, including instructor reassignment.
-        offerings = offerings.select_for_update()
-    offering = get_object_or_404(offerings, pk=offering_id)
+    offering = assigned_offering(request, offering_id)
     outcome = LearningOutcome(offering=offering)
     if outcome_id is not None:
         outcome = get_object_or_404(offering.learning_outcomes, pk=outcome_id)
@@ -98,6 +104,58 @@ def learning_outcomes(request, offering_id, outcome_id=None):
         request,
         "academics/learning_outcomes.html",
         {"offering": offering, "outcomes": offering.learning_outcomes.all(), "form": form},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def assessments(request, offering_id, assessment_id=None):
+    if not request.user.groups.filter(name="Instructor").exists():
+        return render(request, "403.html", status=403)
+    offering = assigned_offering(request, offering_id)
+    assessment = Assessment(offering=offering)
+    if assessment_id is not None:
+        assessment = get_object_or_404(offering.assessments, pk=assessment_id)
+    form = AssessmentForm(
+        request.POST if request.method == "POST" else None, instance=assessment
+    )
+    if form.is_valid():
+        form.save()
+        return redirect("assessments", offering_id=offering.pk)
+    return render(
+        request,
+        "academics/assessments.html",
+        {"offering": offering, "assessments": offering.assessments.all(), "form": form},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def assessment_mappings(request, offering_id, assessment_id, mapping_id=None):
+    if not request.user.groups.filter(name="Instructor").exists():
+        return render(request, "403.html", status=403)
+    offering = assigned_offering(request, offering_id)
+    assessment = get_object_or_404(offering.assessments, pk=assessment_id)
+    mapping = AssessmentLOMapping(assessment=assessment)
+    if mapping_id is not None:
+        mapping = get_object_or_404(assessment.mappings, pk=mapping_id)
+    form = AssessmentLOMappingForm(
+        request.POST if request.method == "POST" else None, instance=mapping
+    )
+    if form.is_valid():
+        form.save()
+        return redirect("assessment-mappings", offering_id=offering.pk, assessment_id=assessment.pk)
+    return render(
+        request,
+        "academics/assessment_mappings.html",
+        {
+            "offering": offering,
+            "assessment": assessment,
+            "mappings": assessment.mappings.select_related("learning_outcome"),
+            "form": form,
+        },
     )
 
 
