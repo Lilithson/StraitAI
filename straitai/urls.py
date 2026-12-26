@@ -42,6 +42,21 @@ urlpatterns = [
         views.assessment_mappings,
         name="assessment-mapping-edit",
     ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/program-mappings/",
+        views.program_mappings,
+        name="program-mappings",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/program-mappings/<int:mapping_id>/edit/",
+        views.program_mappings,
+        name="program-mapping-edit",
+    ),
     path("dashboard/department/", views.department_dashboard, name="department-dashboard"),
+    path(
+        "dashboard/department/<int:department_id>/program-mappings/",
+        views.department_mappings,
+        name="department-mappings",
+    ),
     path("admin/", admin.site.urls),
 ]
