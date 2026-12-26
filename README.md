@@ -57,3 +57,9 @@ python manage.py seed_outcomes CSE
 ```
 
 Assign a staff account as the department head. That account can manage its department's outcomes and the shared academic terms through Django admin. Heads can edit outcome wording. Only a superuser can change an existing outcome's department or number, or delete an outcome. The seed command preserves existing records and stops if their wording differs from the official catalog.
+
+## Courses and offerings
+
+In Django admin, create the `Instructor` group, add an active instructor account to it and create an instructor profile for that user. A department head can then create a course in their department and assign the instructor to an offering for a shared academic term.
+
+Course codes are unique within a department. Each course can have one offering per term. To change the instructor, edit the offering. The course and term remain fixed. Course and offering forms restrict the department head to their own departments and eligible instructors.
