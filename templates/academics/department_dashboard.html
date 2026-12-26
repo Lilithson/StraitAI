@@ -1,3 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Department workspace | StraitAI{% endblock %}
-{% block content %}<section><h1>Department workspace</h1><h2>Your departments</h2><ul>{% for department in departments %}<li>{{ department.code }} — {{ department.name }}</li>{% empty %}<li>No assigned departments.</li>{% endfor %}</ul></section>{% endblock %}
+{% block content %}
+<section>
+  <h1>Department workspace</h1>
+  <h2>Your departments</h2>
+  <ul>
+    {% for department in departments %}
+      <li>{{ department.code }} — {{ department.name }}</li>
+    {% endfor %}
+  </ul>
+  {% if user.is_staff %}
+    <a href="{% url 'admin:academics_enrollment_changelist' %}">Manage enrollments</a>
+  {% endif %}
+</section>
+{% endblock %}
