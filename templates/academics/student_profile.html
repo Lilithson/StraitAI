@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My profile | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <h1>My profile</h1>
+  <dl>
+    <dt>Username</dt>
+    <dd>{{ user.get_username }}</dd>
+    {% if user.get_full_name %}
+      <dt>Name</dt>
+      <dd>{{ user.get_full_name }}</dd>
+    {% endif %}
+    {% if user.email %}
+      <dt>Email</dt>
+      <dd>{{ user.email }}</dd>
+    {% endif %}
+  </dl>
+  <a href="{% url 'student-dashboard' %}">Back to student workspace</a>
+</section>
+{% endblock %}

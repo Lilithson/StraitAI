@@ -1,0 +1,121 @@
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+
+
+class Department(models.Model):
+    code = models.CharField(max_length=20, unique=True)
+    name = models.CharField(max_length=200)
+    head = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="headed_departments",
+    )
+
+    class Meta:
+        ordering = ("code",)
+
+    def __str__(self):
+        return f"{self.code} — {self.name}"
+
+
+class AcademicTerm(models.Model):
+    code = models.CharField(max_length=30, unique=True)
+    name = models.CharField(max_length=100)
+    start_date = models.DateField()
+    end_date = models.DateField()
+
+    class Meta:
+        ordering = ("-start_date", "code")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gt=models.F("start_date")),
+                name="academic_term_end_after_start",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.start_date and self.end_date and self.end_date <= self.start_date:
+            raise ValidationError({"end_date": "End date must be after start date."})
+
+    def __str__(self):
+        return self.name
+
+
+class ProgramOutcome(models.Model):
+    department = models.ForeignKey(
+        Department, on_delete=models.PROTECT, related_name="program_outcomes"
+    )
+    number = models.PositiveSmallIntegerField(
+        validators=(MinValueValidator(1), MaxValueValidator(11))
+    )
+    wording = models.TextField()
+
+    class Meta:
+        ordering = ("department__code", "number")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("department", "number"), name="unique_department_po_number"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(number__gte=1, number__lte=11),
+                name="program_outcome_number_1_to_11",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.department.code} PO {self.number}"
+
+
+class InstructorProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="instructor_profile"
+    )
+
+    def __str__(self):
+        return self.user.get_username()
+
+    @classmethod
+    def eligible(cls):
+        return cls.objects.filter(user__is_active=True, user__groups__name="Instructor")
+
+
+class Course(models.Model):
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="courses")
+    code = models.CharField(max_length=30)
+    title = models.CharField(max_length=200)
+
+    class Meta:
+        ordering = ("department__code", "code")
+        constraints = [
+            models.UniqueConstraint(fields=("department", "code"), name="unique_department_course_code")
+        ]
+
+    def __str__(self):
+        return f"{self.code} — {self.title}"
+
+
+class CourseOffering(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="offerings")
+    term = models.ForeignKey(AcademicTerm, on_delete=models.PROTECT, related_name="offerings")
+    instructor = models.ForeignKey(
+        InstructorProfile, on_delete=models.PROTECT, related_name="offerings"
+    )
+
+    class Meta:
+        ordering = ("-term__start_date", "course__code")
+        constraints = [
+            models.UniqueConstraint(fields=("course", "term"), name="unique_course_term_offering")
+        ]
+
+    def __str__(self):
+        return f"{self.course.code} — {self.term.code}"
+
+    def clean(self):
+        super().clean()
+        if self.instructor_id and not InstructorProfile.eligible().filter(pk=self.instructor_id).exists():
+            raise ValidationError({"instructor": "Select an active instructor."})
