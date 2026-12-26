@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -39,8 +40,6 @@ class AcademicTerm(models.Model):
     def clean(self):
         super().clean()
         if self.start_date and self.end_date and self.end_date <= self.start_date:
-            from django.core.exceptions import ValidationError
-
             raise ValidationError({"end_date": "End date must be after start date."})
 
     def __str__(self):
@@ -70,3 +69,53 @@ class ProgramOutcome(models.Model):
 
     def __str__(self):
         return f"{self.department.code} PO {self.number}"
+
+
+class InstructorProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="instructor_profile"
+    )
+
+    def __str__(self):
+        return self.user.get_username()
+
+    @classmethod
+    def eligible(cls):
+        return cls.objects.filter(user__is_active=True, user__groups__name="Instructor")
+
+
+class Course(models.Model):
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="courses")
+    code = models.CharField(max_length=30)
+    title = models.CharField(max_length=200)
+
+    class Meta:
+        ordering = ("department__code", "code")
+        constraints = [
+            models.UniqueConstraint(fields=("department", "code"), name="unique_department_course_code")
+        ]
+
+    def __str__(self):
+        return f"{self.code} — {self.title}"
+
+
+class CourseOffering(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="offerings")
+    term = models.ForeignKey(AcademicTerm, on_delete=models.PROTECT, related_name="offerings")
+    instructor = models.ForeignKey(
+        InstructorProfile, on_delete=models.PROTECT, related_name="offerings"
+    )
+
+    class Meta:
+        ordering = ("-term__start_date", "course__code")
+        constraints = [
+            models.UniqueConstraint(fields=("course", "term"), name="unique_course_term_offering")
+        ]
+
+    def __str__(self):
+        return f"{self.course.code} — {self.term.code}"
+
+    def clean(self):
+        super().clean()
+        if self.instructor_id and not InstructorProfile.eligible().filter(pk=self.instructor_id).exists():
+            raise ValidationError({"instructor": "Select an active instructor."})
