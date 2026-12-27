@@ -1,29 +1,29 @@
-<h3>{{ title }}</h3>
-{% if rows %}
-  <div class="report-table" role="region" aria-label="{{ title }}" tabindex="0">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Item</th>
-          <th scope="col">Average / 100</th>
-          <th scope="col">Scored</th>
-          {% if show_partial %}<th scope="col">Partial</th>{% endif %}
-          <th scope="col">Missing</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in rows %}
+<section class="panel flush">
+  <h3 class="panel-top">{{ title }}</h3>
+  {% if rows %}
+    <div class="report-table scroll" role="region" aria-label="{{ title }}" tabindex="0">
+      <table class="data">
+        <thead>
           <tr>
-            <th scope="row">{{ row.label }}</th>
-            <td>{% if row.average is None %}No data{% else %}{{ row.average|floatformat:1 }}{% endif %}</td>
-            <td>{{ row.scored }}</td>
-            {% if show_partial %}<td>{{ row.partial }}</td>{% endif %}
-            <td>{{ row.missing }}</td>
+            <th scope="col">Item</th>
+            <th scope="col">Average / 100</th>
+            <th scope="col">Scored</th>
+            {% if show_partial %}<th scope="col">Partial</th>{% endif %}
+            <th scope="col">Missing</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% else %}
-  <p>No {{ title|lower }} configured.</p>
-{% endif %}
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>{% include "shared/score.html" with value=row.average %}</td>
+              <td>{{ row.scored }}</td>
+              {% if show_partial %}<td>{{ row.partial }}</td>{% endif %}
+              <td>{{ row.missing }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}<p class="empty">No {{ title|lower }} configured.</p>{% endif %}
+</section>

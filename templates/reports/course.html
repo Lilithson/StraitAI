@@ -1,36 +1,32 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
 {% block title %}Course performance | StraitAI{% endblock %}
-{% block page_styles %}
-{% include "reports/styles.html" %}
-<style>
-  tbody th { width: 50%; font-weight: normal; overflow-wrap: anywhere; }
-</style>
-{% endblock %}
+{% block page_styles %}{% include "reports/styles.html" %}{% endblock %}
 {% block content %}
-<section>
-  <a class="controls" href="{% url 'instructor-dashboard' %}">Instructor workspace</a>
-  <h1>Course performance</h1>
-  <form class="filters controls" method="get">
+  <div class="page-head">
+    <h1>Course performance</h1>
+    {% if offering %}{% include "reports/print_button.html" %}{% endif %}
+  </div>
+  <form class="panel filters controls" method="get">
     <div>{{ filters.offering.label_tag }}{{ filters.offering }}{{ filters.offering.errors }}</div>
     <div>{{ filters.section.label_tag }}{{ filters.section }}{{ filters.section.errors }}</div>
     <button type="submit">Apply</button>
-    {% if offering %}<button type="button" onclick="window.print()">Print report</button>{% endif %}
   </form>
   {% if offering %}
-    <h2>{{ offering.course }} · {{ offering.term.name }} ({{ offering.term.code }})</h2>
-    <p>{{ student_count }} enrolled student{{ student_count|pluralize }}</p>
-    {% if not student_count %}<p>No students enrolled in this term.</p>{% endif %}
-    <p>Each average uses the number of students with a score as its denominator.
+    <div class="heading report-heading">
+      <h2>{{ offering.course }} · {{ offering.term.name }} ({{ offering.term.code }})</h2>
+      <span class="badge">{{ student_count }} enrolled student{{ student_count|pluralize }}</span>
+    </div>
+    {% if not student_count %}<p class="alert pending">No students enrolled in this term.</p>{% endif %}
+    <p class="muted">Each average uses the number of students with a score as its denominator.
       Zero counts. Missing counts students without a score.</p>
     {% if section != "outcomes" %}
       {% include "reports/course_table.html" with title="Assessments" rows=assessments %}
     {% endif %}
     {% if section != "assessments" %}
-      <p>Outcome scores use the mapping weights for this offering. Partial counts students
+      <p class="muted report-help">Outcome scores use the mapping weights for this offering. Partial counts students
         whose scores use available grades despite missing inputs.</p>
       {% include "reports/course_table.html" with title="Learning outcomes" rows=learning_outcomes show_partial=True %}
       {% include "reports/course_table.html" with title="Program outcomes" rows=program_outcomes show_partial=True %}
     {% endif %}
   {% endif %}
-</section>
 {% endblock %}

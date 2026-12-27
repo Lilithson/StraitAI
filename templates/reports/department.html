@@ -1,40 +1,55 @@
-{% extends "base.html" %}
+{% extends "workspace/department.html" %}
+{% load static %}
 {% block title %}Department performance | StraitAI{% endblock %}
-{% block page_styles %}
-{% include "reports/styles.html" %}
-<style>
-  .filters input { width: 8rem; font: inherit; }
-  tbody th { width: 42%; }
-  .wording { display: block; margin-top: .3rem; font-weight: normal; overflow-wrap: anywhere; }
-  .rank { display: block; font-size: .85em; color: #006b73; }
-  .below { color: #9d2633; font-weight: bold; }
-</style>
-{% endblock %}
+{% block page_styles %}{% include "reports/styles.html" %}{% endblock %}
 {% block content %}
-<section>
-  <a class="controls" href="{% url 'department-dashboard' %}">Department workspace</a>
-  <h1>Department performance</h1>
-  <p>{{ department }}</p>
+  <div class="page-head">
+    <div><h1>Department performance</h1><p class="muted">{{ department }}</p></div>
+    {% if term %}{% include "reports/print_button.html" %}{% endif %}
+  </div>
   {% if filters %}
-    <form class="filters controls" method="get">
+    <form class="panel filters controls" method="get">
       <div>{{ filters.term.label_tag }}{{ filters.term }}{{ filters.term.errors }}</div>
       <div><label for="{{ filters.target.id_for_label }}">Target (optional)</label>
         {{ filters.target }}{{ filters.target.errors }}</div>
       <button type="submit">Apply</button>
-      {% if term %}<button type="button" onclick="window.print()">Print report</button>{% endif %}
     </form>
-  {% else %}
-    <p>No course offerings in this department.</p>
-  {% endif %}
+  {% else %}<p class="panel empty">No course offerings in this department.</p>{% endif %}
   {% if term %}
-    <h2>{{ term.name }} · {{ term.code }}</h2>
-    <p>{{ student_count }} enrolled student{{ student_count|pluralize }}{% if target is not None %} · Target {{ target }} / 100{% endif %}</p>
-    {% if not student_count %}<p>No students enrolled in this term.</p>{% endif %}
-    <p>Each student's program outcome score counts once. The average divides the sum of available
-      scores by the number of students with a score. Zero counts. Partial scores use available
-      grades and include at least one missing input. Missing counts students without a score.</p>
-    <div class="report-table" role="region" aria-label="Program outcome results" tabindex="0">
-      <table>
+    <div class="heading report-heading">
+      <h2>{{ term.name }} · {{ term.code }}</h2>
+      <div class="actions">
+        <span class="badge">{{ student_count }} enrolled student{{ student_count|pluralize }}</span>
+        {% if target is not None %}<span class="code">Target {{ target }} / 100</span>{% endif %}
+      </div>
+    </div>
+    {% if not student_count %}<p class="alert pending">No students enrolled in this term.</p>{% endif %}
+    <div class="panel report-key">
+      <section class="target-chart distribution" data-distribution="department-results" data-selector="[data-result]" hidden>
+        {% include "shared/ring.html" with label="Outcomes" %}
+        <div>
+          <h3>{% if target is not None %}Target comparison{% else %}Score coverage{% endif %}</h3>
+          <ul class="legend">
+            {% if target is not None %}
+              <li data-key="green">At or above target <b></b></li>
+              <li data-key="pink">Under target <b></b></li>
+            {% else %}
+              <li data-key="indigo">With scores <b></b></li>
+            {% endif %}
+            <li data-key="missing">Unavailable <b></b></li>
+          </ul>
+        </div>
+      </section>
+      <div>
+        <h3>Program outcome averages</h3>
+        <p class="muted">Each student counts once per outcome. Averages include scored students, including zeros.
+          Partial scores have missing inputs. Missing counts students without a score.</p>
+        {% if target is not None %}<p class="fine">The vertical line marks the selected target. Bar colors show score ranges.</p>{% endif %}
+      </div>
+    </div>
+    <script src="{% static 'straitai/charts.js' %}" defer></script>
+    <div class="panel flush report-table scroll" role="region" aria-label="Program outcome results" tabindex="0">
+      <table class="data department">
         <thead>
           <tr>
             <th scope="col">Program outcome</th>
@@ -45,20 +60,23 @@
             <th scope="col">Mapped courses</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="department-results">
           {% for row in rows %}
-            <tr>
-              <th scope="row">PO {{ row.outcome.number }}
+            <tr data-result="{% if row.average is None %}missing{% elif target is None %}indigo{% elif row.average < target %}pink{% else %}green{% endif %}">
+              <th scope="row"><strong>PO {{ row.outcome.number }}</strong>
                 <span class="wording">{{ row.outcome.wording }}</span>
               </th>
               <td>
-                {% if row.average is None %}
-                  No data
-                {% else %}
-                  <strong>{{ row.average|floatformat:1 }}</strong>
-                  {% if row.average == strongest %}<span class="rank">Strongest</span>{% endif %}
-                  {% if row.average == weakest %}<span class="rank">Weakest</span>{% endif %}
-                  {% if target is not None and row.average < target %}<span class="rank below">Below target</span>{% endif %}
+                {% include "shared/score.html" with value=row.average %}
+                {% if row.average is not None %}
+                  <div class="ranks">
+                    {% if row.average == strongest %}<span class="badge">Strongest</span>{% endif %}
+                    {% if row.average == weakest %}<span class="badge">Weakest</span>{% endif %}
+                    {% if target is not None %}
+                      {% if row.average < target %}<span class="badge error">Below target</span>
+                      {% else %}<span class="badge success">Target met</span>{% endif %}
+                    {% endif %}
+                  </div>
                 {% endif %}
               </td>
               <td>{{ row.scored }}</td>
@@ -66,12 +84,9 @@
               <td>{{ row.missing }}</td>
               <td>{{ row.courses|join:", "|default:"None" }}</td>
             </tr>
-          {% empty %}
-            <tr><td colspan="6">No program outcomes configured.</td></tr>
-          {% endfor %}
+          {% empty %}<tr><td colspan="6">No program outcomes configured.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
   {% endif %}
-</section>
 {% endblock %}

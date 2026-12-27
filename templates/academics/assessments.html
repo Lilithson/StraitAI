@@ -1,28 +1,27 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
 {% block title %}Assessments | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <a href="{% url 'instructor-dashboard' %}">Assigned courses</a>
-  <h1>{{ offering.course.code }} · {{ offering.term.name }}</h1>
-  <h2>Assessments</h2>
-  <ul>
-    {% for assessment in assessments %}
-      <li>
-        <strong>{{ assessment.title }}</strong> · Assessment weight {{ assessment.weight }}
-        <a href="{% url 'assessment-edit' offering.pk assessment.pk %}">Edit {{ assessment.title }}</a>
-        <a href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Map learning outcomes</a>
-        <a href="{% url 'assessment-grades' offering.pk assessment.pk %}">Grades for {{ assessment.title }}</a>
-      </li>
-    {% empty %}
-      <li>No assessments yet.</li>
-    {% endfor %}
-  </ul>
-  <h2>{% if form.instance.pk %}Edit assessment{% else %}Add assessment{% endif %}</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save assessment</button>
-    {% if form.instance.pk %}<a href="{% url 'assessments' offering.pk %}">Cancel</a>{% endif %}
-  </form>
-</section>
+  <div class="page-head">
+    <h1>Assessments</h1>
+    <a class="jump-editor" href="#editor">{% if form.instance.pk %}Edit{% else %}Add{% endif %} assessment</a>
+  </div>
+  <div class="split">
+    <section class="panel flush" aria-label="Course assessments">
+      {% for assessment in assessments %}
+        <div class="entry assessment-row">
+          <div>
+            <h2>{{ assessment.title }}</h2>
+            <p class="muted">Assessment weight {{ assessment.weight }}</p>
+          </div>
+          <div class="actions">
+            <a href="{% url 'assessment-edit' offering.pk assessment.pk %}#editor">Edit<span class="sr-only"> {{ assessment.title }}</span></a>
+            <a class="button secondary" href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Map learning outcomes</a>
+            <a class="button" href="{% url 'assessment-grades' offering.pk assessment.pk %}">{% include "shared/icon.html" with name="grid" %}<span>Gradebook<span class="sr-only"> · Grades for {{ assessment.title }}</span></span></a>
+          </div>
+        </div>
+      {% empty %}<p class="empty">No assessments yet.</p>{% endfor %}
+    </section>
+    {% url 'assessments' offering.pk as cancel %}
+    {% include "shared/editor.html" with entity="assessment" submit="Save assessment" guidance="Assessment weight sets the relative share of the course grade. Set learning outcome weights separately." %}
+  </div>
 {% endblock %}

@@ -1,32 +1,35 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
 {% block title %}Assessment mappings | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <a href="{% url 'assessments' offering.pk %}">Assessments</a>
-  <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
-  <p>Assessment weight {{ assessment.weight }}</p>
-  <h2>Learning outcome mappings</h2>
-  <ul>
-    {% for mapping in mappings %}
-      <li>
-        <strong>LO {{ mapping.learning_outcome.number }}</strong> {{ mapping.learning_outcome.description }}
-        · Mapping weight {{ mapping.weight }}
-        <a href="{% url 'assessment-mapping-edit' offering.pk assessment.pk mapping.pk %}">Edit LO {{ mapping.learning_outcome.number }} mapping</a>
-      </li>
-    {% empty %}
-      <li>No learning outcomes mapped yet.</li>
-    {% endfor %}
-  </ul>
+  <div class="page-head">
+    <h1>Learning outcome mappings</h1>
+    {% if form.fields.learning_outcome.queryset %}<a class="jump-editor" href="#editor">{% if form.instance.pk %}Edit{% else %}Add{% endif %} mapping</a>{% endif %}
+  </div>
   {% if form.fields.learning_outcome.queryset %}
-    <h2>{% if form.instance.pk %}Edit mapping{% else %}Add mapping{% endif %}</h2>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Save mapping</button>
-      {% if form.instance.pk %}<a href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Cancel</a>{% endif %}
-    </form>
-  {% else %}
-    <a href="{% url 'learning-outcomes' offering.pk %}">Create a learning outcome first</a>
+    {% include "academics/matrix.html" %}
   {% endif %}
-</section>
+  <div class="split">
+    <section class="panel flush">
+      <div class="panel-top">
+        <h2>{{ assessment.title }}</h2>
+        <p class="muted">Assessment weight {{ assessment.weight }} · Course grade</p>
+      </div>
+      {% for mapping in mappings %}
+        <div class="entry" data-link="{{ assessment.pk }}-{{ mapping.learning_outcome_id }}" data-weight="{{ mapping.weight|floatformat:'-4' }}">
+          <div class="heading">
+            <strong class="code">LO {{ mapping.learning_outcome.number }}</strong>
+            <span class="weight">Mapping weight {{ mapping.weight }}</span>
+          </div>
+          <p>{{ mapping.learning_outcome.description }}</p>
+          <a class="mapping-edit" href="{% url 'assessment-mapping-edit' offering.pk assessment.pk mapping.pk %}#editor">Edit LO {{ mapping.learning_outcome.number }} mapping</a>
+        </div>
+      {% empty %}<p class="empty">No learning outcomes mapped yet.</p>{% endfor %}
+    </section>
+    {% if form.fields.learning_outcome.queryset %}
+      {% url 'assessment-mappings' offering.pk assessment.pk as cancel %}
+      {% include "shared/editor.html" with entity="mapping" submit="Save mapping" guidance="This weight controls how much the assessment contributes to the selected learning outcome. Use the same scale across assessments for that outcome." %}
+    {% else %}
+      <a class="panel" href="{% url 'learning-outcomes' offering.pk %}">Create a learning outcome first</a>
+    {% endif %}
+  </div>
 {% endblock %}

@@ -1,19 +1,26 @@
-<ul>
+<ul class="panel flush mapping-list">
   {% for mapping in mappings %}
-    <li>
+    <li class="entry"{% if offering %} data-link="{{ mapping.learning_outcome_id }}-{{ mapping.program_outcome_id }}" data-weight="{{ mapping.weight }}"{% endif %}>
       {% if department %}
-        <strong>{{ mapping.learning_outcome.offering.course.code }} · {{ mapping.learning_outcome.offering.term.name }}</strong>
+        <h2>{{ mapping.learning_outcome.offering.course.code }} · {{ mapping.learning_outcome.offering.term.name }}</h2>
       {% endif %}
-      <p><strong>LO {{ mapping.learning_outcome.number }}</strong> {{ mapping.learning_outcome.description }}</p>
-      <p><strong>PO {{ mapping.program_outcome.number }}</strong> {{ mapping.program_outcome.wording }}</p>
-      <p>Contribution weight {{ mapping.weight }} of 5</p>
-      {% if offering %}
-        <a href="{% url 'program-mapping-edit' offering.pk mapping.pk %}">
-          Edit LO {{ mapping.learning_outcome.number }} to PO {{ mapping.program_outcome.number }} mapping
-        </a>
-      {% endif %}
+      <div class="connection">
+        <div>
+          <strong class="code">LO {{ mapping.learning_outcome.number }}</strong>
+          <p>{{ mapping.learning_outcome.description }}</p>
+        </div>
+        {% include "shared/icon.html" with name="arrow" %}
+        <div>
+          <strong class="code program">PO {{ mapping.program_outcome.number }}</strong>
+          <p>{{ mapping.program_outcome.wording }}</p>
+        </div>
+      </div>
+      <div class="heading">
+        <span class="weight">Contribution weight {{ mapping.weight }} of 5</span>
+        {% if offering %}
+          <a class="mapping-edit" href="{% url 'program-mapping-edit' offering.pk mapping.pk %}#editor">Edit LO {{ mapping.learning_outcome.number }} to PO {{ mapping.program_outcome.number }} mapping</a>
+        {% endif %}
+      </div>
     </li>
-  {% empty %}
-    <li>No program outcome mappings yet.</li>
-  {% endfor %}
+  {% empty %}<li class="empty">No program outcome mappings yet.</li>{% endfor %}
 </ul>
