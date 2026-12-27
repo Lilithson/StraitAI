@@ -14,6 +14,7 @@ urlpatterns = [
     path("access-denied/", views.access_denied, name="access-denied"),
     path("dashboard/student/", views.student_dashboard, name="student-dashboard"),
     path("dashboard/student/outcomes/", views.student_outcomes, name="student-outcomes"),
+    path("dashboard/student/<int:user_id>/report/", views.student_report, name="student-report"),
     path("dashboard/student/<int:user_id>/", views.student_profile, name="student-profile"),
     path("dashboard/instructor/", views.instructor_dashboard, name="instructor-dashboard"),
     path(

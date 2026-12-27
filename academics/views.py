@@ -5,6 +5,7 @@ from django.db.models import OuterRef, Prefetch, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from academics.forms import (
@@ -50,20 +51,24 @@ def access_denied(request):
     return render(request, "403.html", status=403)
 
 
+def student_enrollments(student):
+    grades = Grade.objects.filter(enrollment__student=student, assessment_id=OuterRef("pk"))
+    assessments = Assessment.objects.annotate(student_score=Subquery(grades.values("score")))
+    return (
+        Enrollment.objects.filter(student=student)
+        .select_related("offering__course", "offering__term")
+        .prefetch_related(Prefetch("offering__assessments", queryset=assessments))
+        .order_by("-offering__term__start_date", "offering__course__code")
+    )
+
+
 @login_required
 @require_safe
 def student_dashboard(request):
     if not request.user.groups.filter(name="Student").exists():
         return render(request, "403.html", status=403)
     student = StudentProfile.objects.select_related("department").filter(user=request.user).first()
-    grades = Grade.objects.filter(enrollment__student=student, assessment_id=OuterRef("pk"))
-    assessments = Assessment.objects.annotate(student_score=Subquery(grades.values("score")))
-    enrollments = (
-        Enrollment.objects.filter(student=student)
-        .select_related("offering__course", "offering__term")
-        .prefetch_related(Prefetch("offering__assessments", queryset=assessments))
-        .order_by("-offering__term__start_date", "offering__course__code")
-    )
+    enrollments = student_enrollments(student)
     terms = {str(row.offering.term_id): row.offering.term for row in enrollments}
     selected_term = terms.get(request.GET.get("term"))
     if selected_term:
@@ -99,6 +104,24 @@ def student_outcomes(request):
         "academics/student_outcomes.html",
         {"learning_scores": learning_scores, "program_scores": program_scores},
     )
+
+
+@login_required
+@never_cache
+@require_safe
+def student_report(request, user_id):
+    if not request.user.groups.filter(name="Student").exists():
+        return render(request, "403.html", status=403)
+    if request.user.pk != user_id:
+        raise Http404
+    student = get_object_or_404(StudentProfile.objects.select_related("department"), user=request.user)
+    learning_scores, program_scores = student_scores(student, include_breakdown=True)
+    return render(request, "reports/student.html", {
+        "student": student,
+        "enrollments": student_enrollments(student),
+        "learning_scores": learning_scores,
+        "program_scores": program_scores,
+    })
 
 
 @login_required

@@ -1,6 +1,7 @@
 {% if item.contributions %}
-  <details>
+  {% if not printable %}<details>
     <summary>Show calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}</summary>
+  {% endif %}
     <div class="breakdown" role="region" tabindex="0" aria-label="Calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}">
       <table>
         <thead>
@@ -57,6 +58,6 @@
     {% else %}
       <p>No score is available because the included weight is zero.</p>
     {% endif %}
-    {% if not program %}<p>Assessment weight applies to the course grade. This calculation uses the assessment-to-LO weight.</p>{% endif %}
-  </details>
+    {% if not program and not printable %}<p>Assessment weight applies to the course grade. This calculation uses the assessment-to-LO weight.</p>{% endif %}
+  {% if not printable %}</details>{% endif %}
 {% endif %}

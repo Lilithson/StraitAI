@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Student performance report | StraitAI{% endblock %}
+{% block page_styles %}
+{% include "reports/styles.html" %}
+<style>
+  .report { overflow-wrap: anywhere; }
+  .report h1 { margin-bottom: .5rem; }
+  .report h2 { margin: 1.5rem 0 .75rem; }
+  .report h3 { margin: 1rem 0 .5rem; }
+  .report p { margin: .5rem 0; }
+  .report tbody th { font-weight: normal; }
+  .report td { white-space: nowrap; }
+  .report .breakdown { overflow-x: auto; }
+  .report .breakdown th { min-width: 8rem; }
+  .report .breakdown thead th { min-width: 6rem; }
+  .report .breakdown tfoot { font-weight: 600; }
+  .report .calculation { margin-bottom: 1.25rem; }
+  @media screen and (max-width: 44rem) {
+    .report .breakdown table, .report .breakdown tbody, .report .breakdown tfoot,
+    .report .breakdown tr { display: block; }
+    .report .breakdown thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .report .breakdown th, .report .breakdown td { display: block; padding: .35rem 0; }
+    .report .breakdown td { display: flex; justify-content: space-between; gap: .75rem; }
+    .report .breakdown td::before { content: attr(data-label); white-space: normal; color: #526775; }
+    .report .breakdown tr { padding: .5rem 0; border-bottom: 1px solid #d8e1e4; }
+  }
+  @media print {
+    @page { margin: 15mm; }
+    .report { font-size: 10pt; line-height: 1.25; }
+    .report h1 { font-size: 18pt; margin: 0; }
+    .report h2 { font-size: 14pt; margin: .85rem 0 .35rem; break-after: avoid; }
+    .report h3 { font-size: 11pt; margin: .6rem 0 .25rem; }
+    .report p { margin: .25rem 0; }
+    .report th, .report td { padding: .25rem .35rem; }
+    .report .calculation { margin-bottom: .65rem; }
+    .report .breakdown-heading + p { break-after: avoid; }
+    .report .outcomes th:first-child { width: 75%; }
+    .report .breakdown { overflow: visible; }
+    .report .breakdown th, .report .breakdown thead th { min-width: 0; }
+    .report .calculation, .report .course { break-inside: avoid; }
+    .report a { color: inherit; text-decoration: none; }
+    .report tfoot { display: table-row-group; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section class="report">
+  <nav class="controls" aria-label="Report actions">
+    <a href="{% url 'student-dashboard' %}">Student workspace</a>
+    <a href="{% url 'student-outcomes' %}">My outcomes</a>
+    <button type="button" onclick="window.print()">Print report</button>
+  </nav>
+  <h1>Student performance report</h1>
+  <p>{{ user.get_full_name|default:user.get_username }} · {{ student.student_number }} · {{ student.department }}</p>
+  <p>All enrolled terms · {% now "j F Y" %}</p>
+  <h2>Course grades</h2>
+  {% for enrollment in enrollments %}
+    <div class="course">
+      <h3>{{ enrollment.offering.course }} · {{ enrollment.offering.term.name }}</h3>
+      {% with assessments=enrollment.offering.assessments.all %}
+        {% if assessments %}
+          <table>
+            <thead><tr><th scope="col">Assessment</th><th scope="col">Assessment weight</th><th scope="col">Grade / 100</th></tr></thead>
+            <tbody>
+              {% for assessment in assessments %}
+                <tr>
+                  <th scope="row">{{ assessment.title }}</th>
+                  <td>{{ assessment.weight|floatformat:"-4" }}</td>
+                  <td>{{ assessment.student_score|default_if_none:"Not entered" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}<p>No assessments yet.</p>{% endif %}
+      {% endwith %}
+    </div>
+  {% empty %}<p>No enrolled courses.</p>{% endfor %}
+  <h2>Program outcomes</h2>
+  {% if program_scores %}
+    <table class="outcomes">
+      <thead><tr><th scope="col">Program outcome</th><th scope="col">Score / 100</th><th scope="col">Scored LOs</th></tr></thead>
+      <tbody>
+        {% for item in program_scores %}
+          <tr>
+            <th scope="row"><strong>PO {{ item.outcome.number }}</strong> · {{ item.outcome.wording }}</th>
+            <td>
+              {% if item.score is None %}No data{% else %}{{ item.score|floatformat:1 }}{% endif %}
+              {% if item.partial %}<br>Partial{% endif %}
+            </td>
+            <td>{{ item.available }} of {{ item.total }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p>No program outcomes are configured for your department.</p>{% endif %}
+  {% if learning_scores %}
+  <h2 class="breakdown-heading">Score breakdown</h2>
+  <p>Each score divides the weighted sum by the included mapping weights. Missing scores are excluded.
+    Zero counts. Assessment weights apply to course grades. Outcome calculations use mapping weights.</p>
+  {% for item in program_scores %}
+    {% if item.contributions %}
+      <div class="calculation">
+        <h3>PO {{ item.outcome.number }} · Program outcome</h3>
+        {% include "academics/score_breakdown.html" with program=True printable=True %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% endif %}
+  <h2>Learning outcomes</h2>
+  {% for item in learning_scores %}
+    <div class="calculation" id="lo-{{ item.outcome.pk }}">
+      <h3>{{ item.outcome.offering.course.code }} · {{ item.outcome.offering.term.name }} · LO {{ item.outcome.number }}</h3>
+      <p>{{ item.outcome.description }}</p>
+      {% include "academics/outcome_score.html" with unit="assessments" %}
+      {% include "academics/score_breakdown.html" with printable=True %}
+    </div>
+  {% empty %}<p>No learning outcomes are available for your enrolled courses.</p>{% endfor %}
+</section>
+{% endblock %}
