@@ -146,6 +146,12 @@ Sign in as a student to see enrolled courses and assessment grades. Select a ter
 
 The program outcome section covers all enrolled terms, even when the course list is filtered. Expand an outcome to read its official description. Select **My outcomes** for the full outcome list.
 
+## Student printable report
+
+Select **Printable report** on the student dashboard or **My outcomes**, then choose **Print report**. The browser print dialog supports paper output and saving a PDF. The report covers all enrolled terms and includes assessment grades, program outcomes, coverage and the calculation details for mapped outcomes. It shows unavailable scores as **No data** and missing grades as **Not entered**. A recorded zero appears as 0.00.
+
+Only the signed-in student can open their report. The page reads current scores on each visit. The print layout keeps each calculation together when it fits on one page and repeats table headings across page breaks.
+
 ## Outcome calculations
 
 Students select **My outcomes** to see their department's program outcomes and the learning outcomes for their enrolled offerings. The page reads current grades and mappings on each visit. Each enrolled offering contributes separately, including a repeated course in another term.
