@@ -24,6 +24,18 @@ class GradeHistoryTests(TestCase):
     def setUp(self):
         self.client.force_login(self.actor)
 
+    def test_assessment_timeline_filters_other_students_and_stale_links(self):
+        url = reverse("grade-activity", args=self.args[:2])
+        page = self.client.get(url)
+        self.assertEqual(len(page.context["events"]), 1)
+        self.assertContains(page, "DEMO001")
+        self.assertNotContains(page, "DEMO002")
+        Grade.objects.filter(enrollment_id=self.args[-1]).delete()
+        self.exam.offering.enrollments.get(pk=self.args[-1]).delete()
+        self.assertEqual(len(self.client.get(url).context["events"]), 0)
+        self.client.force_login(get_user_model().objects.get(username="demo_elif"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+
     def test_manual_update_and_unchanged_save(self):
         url = reverse("grade-entry", args=self.args)
         before = GradeChange.objects.count()

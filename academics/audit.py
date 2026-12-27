@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import connection
+from django.db.models import Exists, OuterRef, Subquery
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
@@ -31,7 +32,7 @@ def grade_write(user, source):
 @login_required
 @never_cache
 @require_safe
-def history(request, offering_id, assessment_id, enrollment_id):
+def history(request, offering_id, assessment_id, enrollment_id=None):
     if not request.user.groups.filter(name="Instructor").exists():
         return render(request, "403.html", status=403)
     offering = get_object_or_404(
@@ -39,14 +40,20 @@ def history(request, offering_id, assessment_id, enrollment_id):
         pk=offering_id, instructor__user=request.user,
     )
     assessment = get_object_or_404(offering.assessments, pk=assessment_id)
-    enrollment = get_object_or_404(
-        offering.enrollments.select_related("student"),
-        pk=enrollment_id, student__department_id=offering.course.department_id,
-    )
+    roster = offering.enrollments.filter(student__department_id=offering.course.department_id)
     changes = GradeChange.objects.filter(
-        offering_id=offering.pk, enrollment_id=enrollment.pk,
-        student_id=enrollment.student_id, assessment_id=assessment.pk,
+        offering_id=offering.pk, assessment_id=assessment.pk,
     ).select_related("actor")
+    enrollment = None
+    if enrollment_id is not None:
+        enrollment = get_object_or_404(roster.select_related("student"), pk=enrollment_id)
+        changes = changes.filter(enrollment_id=enrollment.pk, student_id=enrollment.student_id)
+    else:
+        # Current enrollment and the historical student must still agree.
+        current = roster.filter(pk=OuterRef("enrollment_id"), student_id=OuterRef("student_id")).order_by()
+        changes = changes.filter(Exists(current)).annotate(
+            number=Subquery(current.values("student__student_number")[:1])
+        )
     return render(request, "academics/history.html", {
         "offering": offering, "assessment": assessment, "enrollment": enrollment,
         "events": Paginator(changes, 50).get_page(request.GET.get("page")),

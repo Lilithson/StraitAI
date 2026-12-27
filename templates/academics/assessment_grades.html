@@ -4,7 +4,10 @@
 {% block content %}
   <div class="page-head grade-heading">
     <h1>Gradebook <span class="context-name">{{ assessment.title }}</span></h1>
-    <a class="button" href="{% url 'grade-import' offering.pk assessment.pk %}">{% include "shared/icon.html" with name="upload" %}<span>Import <span class="long-label">grades from </span>CSV</span></a>
+    <div class="actions">
+      <a class="inline" href="{% url 'grade-activity' offering.pk assessment.pk %}">Grade activity</a>
+      <a class="button" href="{% url 'grade-import' offering.pk assessment.pk %}">{% include "shared/icon.html" with name="upload" %}<span>Import <span class="long-label">grades from </span>CSV</span></a>
+    </div>
   </div>
   {% if roster %}
     <div class="analytics panel" data-distribution="grade-rows" hidden>

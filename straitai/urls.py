@@ -96,5 +96,9 @@ urlpatterns = [
         "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/<int:enrollment_id>/history/",
         audit.history, name="grade-history",
     ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/activity/",
+        audit.history, name="grade-activity",
+    ),
     path("admin/", admin.site.urls),
 ]

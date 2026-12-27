@@ -9,6 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from academics.audit import grade_write
+from academics.insights import CourseGraph
 from academics.forms import (
     AssessmentForm, AssessmentLOMappingForm, GradeForm, LearningOutcomeForm, LOPOMappingForm,
 )
@@ -145,7 +146,13 @@ def instructor_dashboard(request):
     offerings = CourseOffering.objects.filter(instructor__user=request.user).select_related(
         "course", "term"
     )
-    return render(request, "academics/instructor_dashboard.html", {"offerings": offerings})
+    context = {"offerings": offerings}
+    if "alerts" in request.GET:
+        selected = next((o for o in offerings if str(o.pk) == request.GET["alerts"]), None)
+        if selected is None:
+            raise Http404
+        context.update(alert_course=selected, **CourseGraph(selected).diagnostics())
+    return render(request, "academics/instructor_dashboard.html", context)
 
 
 def assigned_offering(request, offering_id):

@@ -23,6 +23,16 @@ class InsightsTests(TestCase):
     def setUp(self):
         self.client.force_login(self.user)
 
+    def test_dashboard_alerts_use_the_same_scoped_diagnostics(self):
+        url = reverse("instructor-dashboard")
+        page = self.client.get(url, {"alerts":self.course.pk})
+        self.assertEqual(page.context["coverage"], CourseGraph(self.course).diagnostics()["coverage"])
+        self.assertContains(page, "2 of 4 not entered")
+        other = get_user_model().objects.get(username="demo_student")
+        other.groups.add(self.user.groups.get(name="Instructor"))
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url, {"alerts":self.course.pk}).status_code, 404)
+
     def test_edges_coverage_and_missing_inputs(self):
         graph = CourseGraph(self.course)
         info = graph.diagnostics()

@@ -2,18 +2,26 @@
 {% block title %}Grade history | StraitAI{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Grade history</h1><p class="muted">{{ assessment.title }} · {{ enrollment.student.student_number }}</p></div>
+    <div><h1>{% if enrollment %}Grade history{% else %}Grade activity{% endif %}</h1>
+      <p class="muted">{{ assessment.title }}{% if enrollment %} · {{ enrollment.student.student_number }}{% endif %}</p></div>
+    {% if enrollment %}
     <a class="button secondary" href="{% url 'grade-entry' offering.pk assessment.pk enrollment.pk %}">Back to grade entry</a>
+    {% else %}
+    <a class="button secondary" href="{% url 'assessment-grades' offering.pk assessment.pk %}">Back to Gradebook</a>
+    {% endif %}
   </div>
   <p class="note">Newest changes first. Only changes recorded since history was enabled are available. An absent score means no grade was recorded.</p>
   {% if events %}
   <div class="panel flush scroll" role="region" aria-label="Grade changes" tabindex="0">
     <table class="data">
-      <thead><tr><th scope="col">Changed at</th><th scope="col">Actor</th><th scope="col">Source</th><th scope="col">Operation</th><th scope="col">Previous / 100</th><th scope="col">New / 100</th></tr></thead>
+      <thead><tr><th scope="col">Changed at</th>{% if not enrollment %}<th scope="col">Student</th>{% endif %}<th scope="col">Actor</th><th scope="col">Source</th><th scope="col">Operation</th><th scope="col">Previous / 100</th><th scope="col">New / 100</th></tr></thead>
       <tbody>
         {% for event in events %}
           <tr>
             <th scope="row"><time datetime="{{ event.changed_at|date:'c' }}">{{ event.changed_at|date:"d M Y H:i:s T" }}</time></th>
+            {% if not enrollment %}
+              <td><a href="{% url 'grade-history' offering.pk assessment.pk event.enrollment_id %}">{{ event.number }}</a></td>
+            {% endif %}
             <td>{{ event.actor.username|default:"Unavailable" }}</td>
             <td>{% if event.source == "csv" %}CSV import{% else %}{{ event.source|capfirst }}{% endif %}</td>
             <td>{{ event.operation|capfirst }}</td>
@@ -31,5 +39,5 @@
       {% if events.has_next %}<a href="?page={{ events.next_page_number }}">Older</a>{% endif %}
     </nav>
   {% endif %}
-  {% else %}<p class="panel empty">No changes recorded for this grade.</p>{% endif %}
+  {% else %}<p class="panel empty">No changes recorded for this selection.</p>{% endif %}
 {% endblock %}
