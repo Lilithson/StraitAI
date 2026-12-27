@@ -9,6 +9,7 @@
       <li>
         {{ department.code }} — {{ department.name }}
         <a href="{% url 'department-mappings' department.pk %}">Review program outcome mappings</a>
+        <a href="{% url 'department-report' department.pk %}">Department performance report</a>
       </li>
     {% endfor %}
   </ul>

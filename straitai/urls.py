@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from academics import views
+from reports.department import department_report
 
 urlpatterns = [
     path("accounts/login/", views.RoleLoginView.as_view(), name="login"),
@@ -64,6 +65,11 @@ urlpatterns = [
         name="program-mapping-edit",
     ),
     path("dashboard/department/", views.department_dashboard, name="department-dashboard"),
+    path(
+        "dashboard/department/<int:department_id>/report/",
+        department_report,
+        name="department-report",
+    ),
     path(
         "dashboard/department/<int:department_id>/program-mappings/",
         views.department_mappings,
