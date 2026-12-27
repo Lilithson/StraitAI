@@ -52,7 +52,7 @@ GitHub Actions runs these checks against PostgreSQL on pushes and pull requests.
 
 ## Academic delivery
 
-The [release guide](docs/release.md) covers package verification, clean installation and the demo checklist. The [evidence checklist](docs/reports/evidence-checklist.md) links both course report layouts, presentation guides, individual study guides and the browser rehearsal. The published evidence snapshot covers `develop` at `a951a5a`.
+The [release guide](docs/release.md) covers package verification, clean installation and the demo checklist. The [evidence checklist](docs/reports/evidence-checklist.md) links both course report layouts, presentation guides, individual study guides and the browser rehearsal. The published evidence snapshot covers `develop` at `17c9f91`.
 
 ## Synthetic demo
 

@@ -1,6 +1,6 @@
 # StraitAI release guide
 
-The candidate for [US-17 #21](https://github.com/Lilithson/StraitAI/issues/21) starts from [develop at a951a5a](https://github.com/Lilithson/StraitAI/commit/a951a5a). The increment includes role-specific dashboards, outcome calculations, transactional CSV imports, printable reports and the synthetic demo. The release workflow adds a source archive and checksum after PostgreSQL checks pass.
+The [v1.0.0 release branch](https://github.com/Lilithson/StraitAI/tree/release/v1.0.0) starts from [develop at 17c9f91](https://github.com/Lilithson/StraitAI/commit/17c9f91). The increment includes role-specific dashboards, outcome calculations, transactional CSV imports, printable reports and the synthetic demo. CI packages the tested source and checksum after PostgreSQL checks pass.
 
 ## Select and verify the package
 
@@ -47,8 +47,14 @@ Use the [speaking order and CSV examples](presentation/demo.md) and [role accept
 
 Begüm published [PR #46](https://github.com/Lilithson/StraitAI/pull/46) at `7d7abe6`. Faruk (`Lilithson`) approved the head and merged it. The [PR](https://github.com/Lilithson/StraitAI/actions/runs/52118088641), [push](https://github.com/Lilithson/StraitAI/actions/runs/52118077853) and [integration](https://github.com/Lilithson/StraitAI/actions/runs/52118636598) checks passed. This baseline includes 145 tests and the seven-account acceptance run.
 
-1. Record the approved #21 commit, reviewer, PR and push checks, student merge and successful integration run. Download the integration artifact and repeat the clean installation.
-2. Prepare `release/v1.0.0` from the verified increment. Review and test any stabilization changes.
+Berkay published `a8bb08c` in [PR #47](https://github.com/Lilithson/StraitAI/pull/47). İpek, Faruk and Begüm approved that head. Berkay merged it into `develop` at `17c9f91`. The [PR](https://github.com/Lilithson/StraitAI/actions/runs/52120209262), [push](https://github.com/Lilithson/StraitAI/actions/runs/52120175345) and [integration](https://github.com/Lilithson/StraitAI/actions/runs/52120655243) checks passed.
+
+The [integration artifact](https://github.com/Lilithson/StraitAI/actions/runs/52120655243/artifacts/17980961244) contained 106 tracked files. The ZIP matched the merge commit and its SHA-256 was `f3140f543529cd6147daeb960b1ff6f47e4d1b391f3680a0a424c3e11c0a1e27`. A clean install passed 25 migrations, repeat seeding, 145 tests on PostgreSQL 16.16 and the seven-account browser rehearsal. All 23 table measurements matched the report.
+
+The [release branch run](https://github.com/Lilithson/StraitAI/actions/runs/52121180378) passed on `17c9f91`. Its ZIP had the same SHA-256 as the integration package.
+
+1. Review the stabilization changes and check the release branch CI and package against the approved revision.
+2. Open a release PR to `master` and obtain a student review of the exact head. Verify the PR checks before the team merges it.
 3. After the reviewed merge to `master` and successful CI, verify the package for that exact commit. Record the tag `v1.0.0`, CI run, ZIP checksum and demo results together. Preserve the ZIP and checksum with the release.
 4. Bring any stabilization fixes back to `develop` through a reviewed PR.
 
