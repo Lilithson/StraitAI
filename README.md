@@ -46,6 +46,8 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
+For report query counts, PostgreSQL plans and a reproducible synthetic workload, see the [reporting efficiency measurements](docs/testing/reporting-efficiency.md).
+
 GitHub Actions runs these checks against PostgreSQL on pushes and pull requests. Workflow results must be verified in GitHub after publishing.
 
 ## Synthetic demo

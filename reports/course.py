@@ -10,6 +10,8 @@ from django.views.decorators.http import require_safe
 from academics.models import CourseOffering
 from outcomes.services import learning_score, program_score
 
+from .queries import report_rosters
+
 
 class CourseFilters(forms.Form):
     offering = forms.ModelChoiceField(
@@ -19,8 +21,8 @@ class CourseFilters(forms.Form):
         choices=[("all", "All results"), ("assessments", "Assessments"), ("outcomes", "Outcomes")]
     )
 
-    def __init__(self, offerings, data):
-        super().__init__(data)
+    def __init__(self, offerings, **kwargs):
+        super().__init__(**kwargs)
         self.fields["offering"].queryset = offerings
 
 
@@ -45,16 +47,10 @@ def summarize(label, scores, student_count, partial=0):
 
 
 def course_scores(offering):
-    enrollments = offering.enrollments.filter(
-        student__department_id=offering.course.department_id
-    ).prefetch_related("grades")
-    grades = [
-        {grade.assessment_id: grade.score for grade in enrollment.grades.all()}
-        for enrollment in enrollments
-    ]
+    grades = report_rosters([offering], offering.course.department_id)[offering.pk]
     student_count = len(grades)
     assessments = [
-        summarize(assessment.title, (student.get(assessment.pk) for student in grades), student_count)
+        summarize(assessment.title, (student.get(assessment.pk) for student in grades.values()), student_count)
         for assessment in offering.assessments.all()
     ]
     outcomes = offering.learning_outcomes.prefetch_related(
@@ -63,16 +59,16 @@ def course_scores(offering):
     learning = []
     contributions = defaultdict(lambda: defaultdict(list))
     for outcome in outcomes:
-        results = [learning_score(outcome, student) for student in grades]
+        results = {student_id: learning_score(outcome, scores) for student_id, scores in grades.items()}
         learning.append(summarize(
             f"LO {outcome.number} · {outcome.description}",
-            (result.score for result in results),
+            (result.score for result in results.values()),
             student_count,
-            sum(result.partial for result in results),
+            sum(result.partial for result in results.values()),
         ))
         for mapping in outcome.program_mappings.all():
-            for enrollment, result in zip(enrollments, results, strict=True):
-                contributions[mapping.program_outcome][enrollment.pk].append((result, mapping.weight))
+            for student_id, result in results.items():
+                contributions[mapping.program_outcome][student_id].append((result, mapping.weight))
 
     program = []
     for outcome, students in sorted(contributions.items(), key=lambda item: item[0].number):
@@ -97,12 +93,15 @@ def course_report(request, offering_id):
     if not request.user.groups.filter(name="Instructor").exists():
         return render(request, "403.html", status=403)
     offerings = CourseOffering.objects.filter(instructor__user=request.user).select_related("course", "term")
-    get_object_or_404(offerings, pk=offering_id)
-    filters = CourseFilters(offerings, {"offering": offering_id, "section": "all", **request.GET.dict()})
+    offering = get_object_or_404(offerings, pk=offering_id)
+    defaults = {"offering": offering_id, "section": "all"}
+    data = {**defaults, **request.GET.dict()} if request.GET else None
+    filters = CourseFilters(offerings, data=data, initial=defaults)
     context = {"filters": filters}
-    if not filters.is_valid():
+    if filters.is_bound and not filters.is_valid():
         return render(request, "reports/course.html", context, status=400)
-    offering = filters.cleaned_data["offering"]
-    context.update(offering=offering, section=filters.cleaned_data["section"])
+    selection = filters.cleaned_data if filters.is_bound else {"offering": offering, "section": "all"}
+    context.update(selection)
+    offering = selection["offering"]
     context.update(course_scores(offering))
     return render(request, "reports/course.html", context)

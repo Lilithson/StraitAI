@@ -4,12 +4,13 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
-from academics.models import AcademicTerm, CourseOffering, Department, Enrollment, ProgramOutcome
+from academics.models import AcademicTerm, CourseOffering, Department, ProgramOutcome
 from outcomes.services import learning_score, program_score
+
+from .queries import report_rosters
 
 
 class ReportFilters(forms.Form):
@@ -34,16 +35,15 @@ class DepartmentRow:
 
 
 def department_scores(department, term):
-    enrollments = Enrollment.objects.filter(student__department=department).prefetch_related("grades")
     offerings = (
         CourseOffering.objects.filter(course__department=department, term=term)
         .select_related("course")
         .prefetch_related(
-            Prefetch("enrollments", queryset=enrollments),
             "learning_outcomes__assessment_mappings",
             "learning_outcomes__program_mappings",
         )
     )
+    rosters = report_rosters(list(offerings), department.pk)
     students = set()
     links = defaultdict(lambda: defaultdict(list))
     courses = defaultdict(set)
@@ -51,13 +51,12 @@ def department_scores(department, term):
         for outcome in offering.learning_outcomes.all():
             for mapping in outcome.program_mappings.all():
                 courses[mapping.program_outcome_id].add(offering.course.code)
-        for enrollment in offering.enrollments.all():
-            students.add(enrollment.student_id)
-            grades = {grade.assessment_id: grade.score for grade in enrollment.grades.all()}
+        for student_id, grades in rosters[offering.pk].items():
+            students.add(student_id)
             for outcome in offering.learning_outcomes.all():
                 result = learning_score(outcome, grades)
                 for mapping in outcome.program_mappings.all():
-                    links[mapping.program_outcome_id][enrollment.student_id].append(
+                    links[mapping.program_outcome_id][student_id].append(
                         (result, mapping.weight)
                     )
 
@@ -80,25 +79,27 @@ def department_scores(department, term):
 @require_safe
 def department_report(request, department_id):
     department = get_object_or_404(Department, pk=department_id, head=request.user)
-    filters = ReportFilters(department, request.GET)
+    filters = ReportFilters(department, request.GET or None)
     terms = filters.fields["term"].queryset
-    if "term" not in request.GET:
-        latest = terms.first()
-        if latest is None and not request.GET:
-            return render(request, "reports/department.html", {"department": department})
-        if latest is not None:
+    latest = terms.first() if "term" not in request.GET else None
+    if not request.GET and latest is None:
+        return render(request, "reports/department.html", {"department": department})
+    if latest is not None:
+        filters.initial["term"] = latest.pk
+        if request.GET:
             filters = ReportFilters(department, {**request.GET.dict(), "term": latest.pk})
 
     context = {"department": department, "filters": filters}
-    if not filters.is_valid():
+    if filters.is_bound and not filters.is_valid():
         return render(request, "reports/department.html", context, status=400)
 
-    term = filters.cleaned_data["term"]
+    selection = filters.cleaned_data if filters.is_bound else {"term": latest, "target": None}
+    term = selection["term"]
     student_count, rows = department_scores(department, term)
     averages = [row.average for row in rows if row.average is not None]
     context.update(
         term=term,
-        target=filters.cleaned_data["target"],
+        target=selection["target"],
         student_count=student_count,
         rows=rows,
         strongest=max(averages, default=None),
