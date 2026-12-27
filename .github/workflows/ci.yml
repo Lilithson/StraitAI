@@ -46,6 +46,8 @@ jobs:
           python manage.py check
           python manage.py makemigrations --check --dry-run
           python manage.py migrate --noinput
+      - name: Collect static files
+        run: python manage.py collectstatic --noinput
       - name: Run tests
         run: python manage.py test
       - name: Package tested source
