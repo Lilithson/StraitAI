@@ -11,6 +11,7 @@ from academics.models import AcademicTerm, CourseOffering, Department, ProgramOu
 from outcomes.services import learning_score, program_score
 
 from .course import summarize
+from .exports import department_rows, download
 from .queries import report_rosters
 
 
@@ -126,4 +127,6 @@ def department_report(request, department_id):
         strongest=max(averages, default=None),
         weakest=min(averages, default=None),
     )
+    if request.GET.get("export") == "csv":
+        return download(f"department-{department.pk}-term-{term.pk}", department_rows(context))
     return render(request, "reports/department.html", context)

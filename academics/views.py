@@ -17,6 +17,7 @@ from academics.models import (
     LOPOMapping, StudentProfile,
 )
 from outcomes.services import learning_score, student_scores
+from reports.exports import download, student_rows
 
 
 class RoleLoginView(LoginView):
@@ -117,9 +118,12 @@ def student_report(request, user_id):
         raise Http404
     student = get_object_or_404(StudentProfile.objects.select_related("department"), user=request.user)
     learning_scores, program_scores = student_scores(student, include_breakdown=True)
+    enrollments = student_enrollments(student)
+    if request.GET.get("export") == "csv":
+        return download("student-all-terms", student_rows(enrollments, learning_scores, program_scores))
     return render(request, "reports/student.html", {
         "student": student,
-        "enrollments": student_enrollments(student),
+        "enrollments": enrollments,
         "learning_scores": learning_scores,
         "program_scores": program_scores,
     })
