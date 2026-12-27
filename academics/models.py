@@ -329,6 +329,12 @@ class GradeChange(models.Model):
     class Meta:
         ordering = ("-changed_at", "-pk")
         default_permissions = ()
+        indexes = [
+            models.Index(
+                fields=["enrollment_id", "assessment_id", "-changed_at", "-id"],
+                name="grade_event_lookup",
+            ),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=(
