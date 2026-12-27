@@ -28,6 +28,7 @@ jobs:
     env:
       SECRET_KEY: ci-only-secret-key-for-django-tests
       DJANGO_DEBUG: "false"
+      DJANGO_SECURE_SSL_REDIRECT: "false"
       DB_NAME: straitai
       DB_USER: straitai
       DB_PASSWORD: ci-only-password
