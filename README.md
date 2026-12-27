@@ -100,6 +100,14 @@ Instructors select **Program outcome mappings** for an assigned offering. Choose
 
 Department heads select **Review program outcome mappings** beside a department on their dashboard. The read-only list shows the course, term, both outcome descriptions and contribution weight across the department's offerings.
 
+## Course performance report
+
+Instructors select **Course performance report** beside an assigned offering. Choose a course and term, then select all results, assessments or outcomes. **Apply** updates the report and **Print report** prints the selected results. Reassignment transfers access to the new instructor.
+
+Each assessment, learning outcome and mapped program outcome has its own average. The report calculates each student's outcomes using only this offering's mappings and grades. **Scored** is the number of available scores used in the average. **Missing** counts students without a score. **Partial** counts students with a score based on incomplete inputs. A recorded zero counts.
+
+For the synthetic CSE311 offering, the midterm and project averages are 90.0 and 80.0. The two learning outcomes display 86.0 and 82.9. The two mapped program outcomes display 85.0 and 82.9. Each average uses one of the two enrolled students.
+
 ## Department performance report
 
 Department heads select **Department performance report** beside a department. The report defaults to the most recent term with an offering in that department. Select a term and optionally enter a target from 0 to 100. Choose **Apply** to update the report or **Print report** to print the selected results.
