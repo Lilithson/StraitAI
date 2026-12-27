@@ -101,6 +101,21 @@ class GradeImportTests(TestCase):
         self.assertContains(page, "Row 3: Enrollment changed")
         self.assertEqual(self.scores(), {"DEMO001": 90})
 
+    def test_grade_entry_and_csv_confirmation_reject_each_others_stale_changes(self):
+        enrollment = self.offering.enrollments.get(student__student_number="DEMO001")
+        entry = reverse("grade-entry", args=[self.offering.pk, self.assessment.pk, enrollment.pk])
+        roster = reverse("assessment-grades", args=[self.offering.pk, self.assessment.pk])
+        token = self.preview(b"DEMO001,55\nDEMO002,70\n")
+        self.assertRedirects(self.client.post(entry, {"original_score": 90, "score": 88}), roster)
+        self.assertContains(self.client.post(self.url, {"token": token}), "Row 2: Grade changed")
+        self.assertEqual(self.scores(), {"DEMO001": 88})
+
+        original = self.client.get(entry).context["form"]["original_score"].value()
+        token = self.preview(b"DEMO001,90\nDEMO002,70\n")
+        self.assertContains(self.client.post(self.url, {"token": token}), "1 created, 1 updated")
+        self.assertContains(self.client.post(entry, {"original_score": original, "score": 55}), "Grade changed")
+        self.assertEqual(self.scores(), {"DEMO001": 90, "DEMO002": 70})
+
     def test_failed_update_rolls_back_the_preceding_insert(self):
         token = self.preview(b"DEMO002,75\nDEMO001,50\n")
         with patch.object(Grade.objects, "bulk_update", side_effect=IntegrityError):

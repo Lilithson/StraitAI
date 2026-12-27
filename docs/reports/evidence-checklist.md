@@ -16,7 +16,7 @@ Snapshot on 27 December 2026 at [develop 56c59d9](https://github.com/Lilithson/S
 
 - [ ] Confirm the demo slot, team registration and November submission evidence with the team. Record available evidence and name any remaining gaps.
 - [ ] Verify Planning Poker votes, actual sprint dates, capacity and meeting records. Update the provisional totals and velocity discussion only from those records.
-- [ ] Complete [role acceptance #20](https://github.com/Lilithson/StraitAI/issues/20) and [release #21](https://github.com/Lilithson/StraitAI/issues/21). Link the tested release revision, approval, CI, tag and package.
+- [ ] Verify [role acceptance #20](https://github.com/Lilithson/StraitAI/issues/20) against the [acceptance record](../testing/role-acceptance.md) and complete [release #21](https://github.com/Lilithson/StraitAI/issues/21). Link the tested release revision, approval, CI, tag and package.
 - [ ] Refresh GitHub contribution charts and code frequency for the final revision. Reconcile each person's work with published commits, reviews and team confirmation. Check the workflow excerpt against the final YAML.
 - [ ] Repeat the database measurements on the release candidate. Confirm every table's column count, exact row count, heap size, index size and total size. Check both architecture diagrams against the final code.
 - [ ] Rehearse the spoken handoffs with all four members. Start with a clean synthetic database and repeat the browser sequence. Verify every team member can explain both stages of the calculation.
