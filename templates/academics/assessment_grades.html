@@ -39,7 +39,7 @@
           </select>
         </div>
       </div>
-      <div class="scroll roster-scroll" role="region" tabindex="0" aria-label="Assessment grades">
+      <div class="scroll roster-scroll" data-view="roster" data-title="{{ assessment.title }} scores" role="region" tabindex="0" aria-label="Assessment grades">
         <table class="roster">
           <thead>
             <tr>
@@ -52,7 +52,7 @@
           <tbody id="grade-rows">
             {% for enrollment in roster %}
               {% with person=enrollment.student.user number=enrollment.student.student_number %}
-                <tr>
+                <tr data-name="{{ person.get_full_name|default:number }}" data-number="{{ number }}">
                   <th scope="row">
                     <div class="person">
                       <span class="avatar" aria-hidden="true">{% if person.get_full_name %}{{ person.first_name|first }}{{ person.last_name|first }}{% else %}{% include "shared/icon.html" with name="user" %}{% endif %}</span>

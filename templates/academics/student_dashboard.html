@@ -34,11 +34,11 @@
           </div>
           {% with assessments=enrollment.offering.assessments.all %}
             {% if assessments %}
-              <table class="grades">
+              <table class="grades" data-view="assessments" data-title="{{ enrollment.offering.course.code }} assessments">
                 <thead><tr><th scope="col">Assessment</th><th scope="col">Weight</th><th scope="col">Grade / 100</th></tr></thead>
                 <tbody>
                   {% for assessment in assessments %}
-                    <tr>
+                    <tr data-weight="{{ assessment.weight|floatformat:'-4u' }}">
                       <th scope="row">{{ assessment.title }}</th>
                       <td>{{ assessment.weight|floatformat:"-4" }}</td>
                       <td>{% include "shared/score.html" with value=assessment.student_score grade=True %}</td>
@@ -50,6 +50,7 @@
           {% endwith %}
           <details class="course-details"{% if forloop.first and enrollment.learning_scores %} open{% endif %}>
             <summary>Learning outcomes<span class="sr-only"> for {{ enrollment.offering.course.code }} · {{ enrollment.offering.term.name }}</span></summary>
+            <div data-view="learning" data-title="{{ enrollment.offering.course.code }} learning outcomes">
             {% for item in enrollment.learning_scores %}
               <div class="lo-row">
                 <div>
@@ -59,6 +60,7 @@
                 {% include "shared/score.html" with value=item.score %}
               </div>
             {% empty %}<p class="empty">No learning outcomes configured for this course.</p>{% endfor %}
+            </div>
           </details>
         </article>
       {% empty %}<p class="panel empty">No enrolled courses.</p>{% endfor %}
@@ -73,6 +75,7 @@
           <span class="muted">Across all enrolled terms</span>
           <span class="fine">Score / 100</span>
         </div>
+        <div data-view="program" data-title="Program outcomes">
         {% for item in program_scores %}
           <details class="po">
             <summary>
@@ -91,6 +94,7 @@
             </div>
           </details>
         {% empty %}<p class="empty">No program outcomes are configured for your department.</p>{% endfor %}
+        </div>
       </div>
     </section>
   </div>

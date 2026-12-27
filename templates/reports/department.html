@@ -48,7 +48,7 @@
       </div>
     </div>
     <script src="{% static 'straitai/charts.js' %}" defer></script>
-    <div class="panel flush report-table scroll" role="region" aria-label="Program outcome results" tabindex="0">
+    <div class="panel flush report-table scroll" data-view="report" data-title="Program outcomes" data-target="{% if target is not None %}{{ target|floatformat:'-2u' }}{% endif %}" role="region" aria-label="Program outcome results" tabindex="0">
       <table class="data department">
         <thead>
           <tr>

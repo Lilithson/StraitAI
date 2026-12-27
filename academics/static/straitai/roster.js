@@ -18,7 +18,9 @@ function filterRoster() {
   }
   feedback.textContent = !visible ? "No matches. Change the search or grade status."
     : visible === students.length ? "" : `Showing ${visible} of ${students.length} students`;
-  document.querySelector(".roster-scroll").scrollTop = 0;
+  const scroll = document.querySelector(".roster-scroll");
+  scroll.scrollTop = 0;
+  scroll.dispatchEvent(new Event("filtered"));
 }
 
 controls.hidden = false;
