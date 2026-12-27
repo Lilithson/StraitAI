@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Grade entry | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'assessment-grades' offering.pk assessment.pk %}">Assessment grades</a>
+  <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
+  <h2>{{ enrollment.student.student_number }} {{ enrollment.student.user.get_full_name }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save grade</button>
+  </form>
+  <h2>Learning outcomes from saved grades</h2>
+  <ul>
+    {% for item in preview %}
+      <li>
+        <strong>LO {{ item.outcome.number }}</strong> {{ item.outcome.description }}
+        · {% if item.score is None %}No data{% else %}{{ item.score|floatformat:1 }}{% endif %}
+        · {{ item.available }} of {{ item.total }} assessments graded
+      </li>
+    {% empty %}
+      <li>No learning outcomes mapped to this assessment.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

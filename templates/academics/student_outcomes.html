@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My outcomes | StraitAI{% endblock %}
+{% block page_styles %}
+<style>
+  .outcome-list { padding: 0; list-style: none; overflow-wrap: anywhere; }
+  .outcome-list > li { padding: 1rem 0; border-bottom: 1px solid #d8e1e4; }
+  .outcome-list > li:last-child { border: 0; }
+  .outcome-list summary { color: #006b73; cursor: pointer; font-weight: 600; padding: .4rem 0; }
+  .breakdown { overflow-x: auto; margin-top: .5rem; }
+  .breakdown table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .breakdown th, .breakdown td { padding: .65rem .5rem; text-align: left; vertical-align: top; }
+  .breakdown thead { background: #e8f2f2; }
+  .breakdown tbody tr { border-bottom: 1px solid #d8e1e4; }
+  .breakdown tbody th { font-weight: 500; }
+  .breakdown tfoot { font-weight: 600; }
+  .outcome-list li:target { background: #f0f7f7; }
+  @media (max-width: 44rem) {
+    .breakdown table, .breakdown tbody, .breakdown tfoot, .breakdown tr { display: block; }
+    .breakdown thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .breakdown th, .breakdown td { display: block; padding: .35rem 0; }
+    .breakdown tbody th { font-weight: 600; }
+    .breakdown td { display: flex; justify-content: space-between; gap: .75rem; }
+    .breakdown td::before { content: attr(data-label); color: #526775; }
+    .breakdown tbody tr, .breakdown tfoot tr { padding: .5rem 0; }
+    .breakdown td span { white-space: nowrap; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'student-dashboard' %}">Student workspace</a>
+  <h1>My outcomes</h1>
+  <p>Expand a calculation to see the scores and mapping weights used. Missing scores are excluded
+    from both totals. Zero counts. Calculations use full precision before display rounding.</p>
+  <nav aria-label="Outcome sections">
+    <a href="#program-outcomes">Program outcomes</a>
+    <a href="#learning-outcomes">Learning outcomes</a>
+    <a href="{% url 'student-report' user.pk %}">Printable report</a>
+  </nav>
+  <h2 id="program-outcomes">Program outcomes</h2>
+  <ul class="outcome-list">
+    {% for item in program_scores %}
+      <li>
+        <strong>PO {{ item.outcome.number }}</strong> {{ item.outcome.wording }}
+        {% include "academics/outcome_score.html" with unit="learning outcomes" %}
+        {% include "academics/score_breakdown.html" with program=True %}
+      </li>
+    {% empty %}
+      <li>No program outcomes are configured for your department.</li>
+    {% endfor %}
+  </ul>
+  <h2 id="learning-outcomes">Learning outcomes</h2>
+  <ul class="outcome-list">
+    {% for item in learning_scores %}
+      <li id="lo-{{ item.outcome.pk }}">
+        <strong>{{ item.outcome.offering.course.code }} · {{ item.outcome.offering.term.name }} · LO {{ item.outcome.number }}</strong>
+        {{ item.outcome.description }}
+        {% include "academics/outcome_score.html" with unit="assessments" %}
+        {% include "academics/score_breakdown.html" %}
+      </li>
+    {% empty %}
+      <li>No learning outcomes are available for your enrolled courses.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

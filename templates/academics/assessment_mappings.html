@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Assessment mappings | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'assessments' offering.pk %}">Assessments</a>
+  <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
+  <p>Assessment weight {{ assessment.weight }}</p>
+  <h2>Learning outcome mappings</h2>
+  <ul>
+    {% for mapping in mappings %}
+      <li>
+        <strong>LO {{ mapping.learning_outcome.number }}</strong> {{ mapping.learning_outcome.description }}
+        · Mapping weight {{ mapping.weight }}
+        <a href="{% url 'assessment-mapping-edit' offering.pk assessment.pk mapping.pk %}">Edit LO {{ mapping.learning_outcome.number }} mapping</a>
+      </li>
+    {% empty %}
+      <li>No learning outcomes mapped yet.</li>
+    {% endfor %}
+  </ul>
+  {% if form.fields.learning_outcome.queryset %}
+    <h2>{% if form.instance.pk %}Edit mapping{% else %}Add mapping{% endif %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save mapping</button>
+      {% if form.instance.pk %}<a href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Cancel</a>{% endif %}
+    </form>
+  {% else %}
+    <a href="{% url 'learning-outcomes' offering.pk %}">Create a learning outcome first</a>
+  {% endif %}
+</section>
+{% endblock %}

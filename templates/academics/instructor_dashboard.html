@@ -1,3 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Instructor workspace | StraitAI{% endblock %}
-{% block content %}<section><h1>Instructor workspace</h1><p>Assigned course offerings will appear here when available.</p></section>{% endblock %}
+{% block content %}
+<section>
+  <h1>Instructor workspace</h1>
+  <h2>Assigned courses</h2>
+  <ul>
+    {% for offering in offerings %}
+      <li>
+        <strong>{{ offering.course.code }} · {{ offering.course.title }} · {{ offering.term.name }}</strong>
+        <a href="{% url 'learning-outcomes' offering.pk %}">Learning outcomes</a>
+        <a href="{% url 'assessments' offering.pk %}">Assessments</a>
+        <a href="{% url 'program-mappings' offering.pk %}">Program outcome mappings</a>
+        <a href="{% url 'course-report' offering.pk %}">Course performance report</a>
+      </li>
+    {% empty %}
+      <li>No assigned courses. Contact your department head about course assignments.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

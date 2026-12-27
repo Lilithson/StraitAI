@@ -1,0 +1,20 @@
+<style>
+  .filters { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; }
+  .filters div, .filters select { max-width: 100%; }
+  .filters select { padding: .65rem; font: inherit; }
+  .report-table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .75rem .5rem; border-bottom: 1px solid #d8e1e4; vertical-align: top; }
+  thead { background: #e8f2f2; }
+  @media print {
+    header, .skip, .controls { display: none; }
+    :root, section { background: white; color: black; }
+    main, section { width: 100%; margin: 0; border: 0; padding: 0; }
+    .report-table { overflow: visible; }
+    table { font-size: 10pt; }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+    h3 { break-after: avoid; }
+    th, td { padding: .35rem; }
+  }
+</style>

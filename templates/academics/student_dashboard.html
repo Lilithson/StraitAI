@@ -1,8 +1,115 @@
 {% extends "base.html" %}
-{% block title %}Student workspace | StraitAI{% endblock %}
+{% block title %}Student dashboard | StraitAI{% endblock %}
+{% block page_styles %}
+<style>
+  .dashboard { overflow-wrap: anywhere; }
+  .dashboard h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  .dashboard h2 { font-size: 1.35rem; margin: 0; }
+  .dashboard h3 { margin: 0; font-size: 1.1rem; }
+  .dashboard nav { gap: .5rem 1.25rem; margin-bottom: 1.5rem; }
+  .dashboard nav a, .dashboard summary { padding: .5rem 0; font-weight: 600; }
+  .dashboard section { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 1.5rem); }
+  .dashboard .heading, .dashboard .filter { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .dashboard .heading { justify-content: space-between; }
+  .dashboard label { margin: 0; }
+  .dashboard select { font: inherit; color: inherit; padding: .55rem; max-width: 100%; border: 1px solid #526775; border-radius: .25rem; }
+  .dashboard ul { list-style: none; padding: 0; margin: 0; }
+  .dashboard li { padding: 1rem 0; border-bottom: 1px solid #d8e1e4; }
+  .dashboard li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .dashboard .term { color: #526775; margin: .35rem 0; }
+  .dashboard dl { margin: .75rem 0; }
+  .dashboard .grade { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .35rem 0; }
+  .dashboard dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .dashboard summary { cursor: pointer; color: #006b73; }
+  .dashboard details p { margin: .5rem 0; }
+  .dashboard .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin-top: 1rem; }
+  .dashboard .outcomes li { background: #f5f7f7; border: 1px solid #d8e1e4; border-radius: .4rem; padding: .8rem 1rem; }
+  .dashboard .outcomes summary { color: #102d46; }
+  .dashboard .outcomes p { margin: .25rem 0; line-height: 1.5; }
+  .dashboard .outcomes strong { font-variant-numeric: tabular-nums; }
+  @media (max-width: 36rem) {
+    .dashboard .filter { width: 100%; }
+    .dashboard select { flex: 1 1 9rem; min-width: 0; }
+    .dashboard .heading { align-items: stretch; }
+  }
+</style>
+{% endblock %}
 {% block content %}
-<section>
-  <h1>Student workspace</h1>
-  <a href="{% url 'student-profile' user.pk %}">My profile</a>
-</section>
+<div class="dashboard">
+  <h1>Student dashboard</h1>
+  <nav aria-label="Student navigation">
+    <a href="#courses">Courses and grades</a>
+    <a href="#program-outcomes">Program outcomes</a>
+    <a href="{% url 'student-outcomes' %}">My outcomes</a>
+    <a href="{% url 'student-report' user.pk %}">Printable report</a>
+    <a href="{% url 'student-profile' user.pk %}">My profile</a>
+  </nav>
+  <section aria-labelledby="courses">
+    <div class="heading">
+      <h2 id="courses" tabindex="-1">Enrolled courses</h2>
+      {% if terms %}
+        <form class="filter" method="get" action="{% url 'student-dashboard' %}#courses">
+          <label for="term">Term</label>
+          <select id="term" name="term">
+            <option value="">All terms</option>
+            {% for term in terms %}
+              <option value="{{ term.pk }}"{% if term == selected_term %} selected{% endif %}>{{ term.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Apply</button>
+        </form>
+      {% endif %}
+    </div>
+    <ul>
+      {% for enrollment in enrollments %}
+        <li>
+          <h3>{{ enrollment.offering.course.code }} · {{ enrollment.offering.course.title }}</h3>
+          <p class="term">{{ enrollment.offering.term.name }}</p>
+          {% with assessments=enrollment.offering.assessments.all %}
+            {% if assessments %}
+              <dl>
+                {% for assessment in assessments %}
+                  <div class="grade">
+                    <dt>{{ assessment.title }}</dt>
+                    <dd>{{ assessment.student_score|default_if_none:"Not entered" }}</dd>
+                  </div>
+                {% endfor %}
+              </dl>
+            {% else %}
+              <p>No assessments yet.</p>
+            {% endif %}
+          {% endwith %}
+          <details>
+            <summary>Learning outcomes for {{ enrollment.offering.course.code }} · {{ enrollment.offering.term.name }}</summary>
+            {% for item in enrollment.learning_scores %}
+              <p><strong>LO {{ item.outcome.number }}</strong> {{ item.outcome.description }}</p>
+              {% include "academics/outcome_score.html" with unit="assessments" %}
+            {% empty %}
+              <p>No learning outcomes configured for this course.</p>
+            {% endfor %}
+          </details>
+        </li>
+      {% empty %}
+        <li>No enrolled courses.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section aria-labelledby="program-outcomes">
+    <h2 id="program-outcomes" tabindex="-1">Program outcomes</h2>
+    <p class="term">Across all enrolled courses and terms</p>
+    <ul class="outcomes">
+      {% for item in program_scores %}
+        <li>
+          <details>
+            <summary><strong>PO {{ item.outcome.number }}</strong> · Description</summary>
+            <p>{{ item.outcome.wording }}</p>
+          </details>
+          {% include "academics/outcome_score.html" with unit="learning outcomes" %}
+        </li>
+      {% empty %}
+        <li>No program outcomes are configured for your department.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
 {% endblock %}

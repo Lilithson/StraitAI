@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -119,3 +121,191 @@ class CourseOffering(models.Model):
         super().clean()
         if self.instructor_id and not InstructorProfile.eligible().filter(pk=self.instructor_id).exists():
             raise ValidationError({"instructor": "Select an active instructor."})
+
+
+class LearningOutcome(models.Model):
+    offering = models.ForeignKey(
+        CourseOffering, on_delete=models.PROTECT, related_name="learning_outcomes"
+    )
+    number = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    description = models.TextField()
+
+    class Meta:
+        ordering = ("number",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("offering", "number"), name="unique_offering_lo_number"
+            ),
+            models.CheckConstraint(condition=models.Q(number__gte=1), name="positive_lo_number"),
+        ]
+
+    def __str__(self):
+        return f"{self.offering} LO {self.number}"
+
+
+class LOPOMapping(models.Model):
+    learning_outcome = models.ForeignKey(
+        LearningOutcome, on_delete=models.PROTECT, related_name="program_mappings"
+    )
+    program_outcome = models.ForeignKey(
+        ProgramOutcome, on_delete=models.PROTECT, related_name="learning_mappings"
+    )
+    weight = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+
+    class Meta:
+        ordering = ("learning_outcome__number", "program_outcome__number")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("learning_outcome", "program_outcome"), name="unique_lo_po_mapping"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(weight__range=(1, 5)), name="valid_lo_po_weight"
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.learning_outcome_id and self.program_outcome_id:
+            department_id = self.learning_outcome.offering.course.department_id
+            if self.program_outcome.department_id != department_id:
+                raise ValidationError({"program_outcome": "Choose an outcome from the course department."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
+
+
+class Assessment(models.Model):
+    offering = models.ForeignKey(
+        CourseOffering, on_delete=models.PROTECT, related_name="assessments"
+    )
+    title = models.CharField(max_length=200)
+    weight = models.DecimalField(
+        max_digits=7, decimal_places=4,
+        validators=[MinValueValidator(Decimal("0.0001")), MaxValueValidator(100)],
+    )
+
+    class Meta:
+        ordering = ("title",)
+        constraints = [
+            models.UniqueConstraint(fields=("offering", "title"), name="unique_offering_assessment"),
+            models.CheckConstraint(
+                condition=models.Q(weight__gt=0, weight__lte=100), name="valid_assessment_weight"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.offering} — {self.title}"
+
+
+class AssessmentLOMapping(models.Model):
+    assessment = models.ForeignKey(Assessment, on_delete=models.PROTECT, related_name="mappings")
+    learning_outcome = models.ForeignKey(
+        LearningOutcome, on_delete=models.PROTECT, related_name="assessment_mappings"
+    )
+    weight = models.DecimalField(
+        max_digits=7, decimal_places=4,
+        validators=[MinValueValidator(Decimal("0.0001")), MaxValueValidator(100)],
+    )
+
+    class Meta:
+        ordering = ("learning_outcome__number",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("assessment", "learning_outcome"), name="unique_assessment_lo_mapping"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(weight__gt=0, weight__lte=100), name="valid_assessment_lo_weight"
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.assessment_id and self.learning_outcome_id:
+            if self.assessment.offering_id != self.learning_outcome.offering_id:
+                raise ValidationError({"learning_outcome": "Choose an outcome from this offering."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
+
+
+class StudentProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="student_profile",
+    )
+    student_number = models.CharField(max_length=30, unique=True)
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="students")
+
+    def __str__(self):
+        return f"{self.student_number} — {self.user.get_username()}"
+
+    def clean(self):
+        super().clean()
+        if self.user_id and (
+            not self.user.is_active or not self.user.groups.filter(name="Student").exists()
+        ):
+            raise ValidationError({"user": "Student must be active and in the Student group."})
+
+
+class Enrollment(models.Model):
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.PROTECT,
+        related_name="enrollments",
+    )
+    offering = models.ForeignKey(
+        CourseOffering,
+        on_delete=models.PROTECT,
+        related_name="enrollments",
+    )
+
+    class Meta:
+        ordering = ("offering__course__code", "student__student_number")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("student", "offering"), name="unique_student_offering_enrollment"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.student.student_number} — {self.offering}"
+
+    def clean(self):
+        super().clean()
+        if self.student_id:
+            user = self.student.user
+            if not user.is_active or not user.groups.filter(name="Student").exists():
+                raise ValidationError({"student": "Student must be active and in the Student group."})
+            if self.offering_id and self.student.department_id != self.offering.course.department_id:
+                raise ValidationError({"student": "Select a student from the offering's department."})
+
+
+class Grade(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="grades")
+    assessment = models.ForeignKey(Assessment, on_delete=models.PROTECT, related_name="grades")
+    score = models.DecimalField(
+        max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(100)]
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("enrollment", "assessment"), name="unique_enrollment_assessment_grade"
+            ),
+            models.CheckConstraint(condition=models.Q(score__range=(0, 100)), name="valid_grade_score"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.enrollment_id and self.assessment_id:
+            if self.enrollment.offering_id != self.assessment.offering_id:
+                raise ValidationError({"enrollment": "Select an enrollment in the assessment's offering."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)

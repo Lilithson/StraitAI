@@ -47,3 +47,14 @@ jobs:
           python manage.py migrate --noinput
       - name: Run tests
         run: python manage.py test
+      - name: Package tested source
+        run: |
+          git archive --format=zip --prefix=StraitAI/ --output=StraitAI.zip HEAD
+          sha256sum StraitAI.zip > StraitAI.zip.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: StraitAI-${{ github.sha }}
+          path: |
+            StraitAI.zip
+            StraitAI.zip.sha256
+          if-no-files-found: error

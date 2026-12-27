@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Import grades | StraitAI{% endblock %}
+{% block page_styles %}
+<style>
+  .preview { overflow-x: auto; margin: 1rem 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #d8e1e4; overflow-wrap: anywhere; }
+  thead { background: #e8f2f2; }
+</style>
+{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'assessment-grades' offering.pk assessment.pk %}">Assessment grades</a>
+  <h1>Import grades</h1>
+  <p>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</p>
+  {% if error %}
+    <p class="error" role="alert"><strong>Import rejected.</strong> {{ error }} No grades were saved.</p>
+  {% endif %}
+  {% if summary %}
+    <p role="status"><strong>Import complete.</strong> {{ summary.0 }} created, {{ summary.1 }} updated, {{ summary.2 }} unchanged.</p>
+  {% elif rows %}
+    <h2>Preview</h2>
+    <div class="preview" role="region" aria-label="Grade preview" tabindex="0">
+      <table>
+        <thead><tr>
+          <th scope="col">CSV row</th><th scope="col">Student number</th>
+          <th scope="col">Current score</th><th scope="col">New score</th><th scope="col">Validation</th>
+        </tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row">Row {{ row.number }}</th><td>{{ row.student_number }}</td>
+              <td>{{ row.original|default_if_none:"—" }}</td><td>{{ row.score|default_if_none:"—" }}</td>
+              <td>{% if row.error %}<span class="error">{{ row.error }}</span>{% else %}Valid{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if token %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit">Confirm import</button>
+        <a href="{% url 'grade-import' offering.pk assessment.pk %}">Cancel</a>
+      </form>
+    {% endif %}
+  {% endif %}
+  {% if not token %}
+    <p><a href="?template=1" download>Download CSV template</a></p>
+    <p>Use UTF-8 CSV with one row per student. Enter a score from 0 to 100 with up to two decimal places.
+      Maximum 5,000 rows and 1 MB. Review the preview before confirming.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label for="file">Grade CSV</label>
+      <input type="file" id="file" name="file" accept=".csv" required>
+      <button type="submit">Preview grades</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

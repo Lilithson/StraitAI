@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Assessments | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'instructor-dashboard' %}">Assigned courses</a>
+  <h1>{{ offering.course.code }} · {{ offering.term.name }}</h1>
+  <h2>Assessments</h2>
+  <ul>
+    {% for assessment in assessments %}
+      <li>
+        <strong>{{ assessment.title }}</strong> · Assessment weight {{ assessment.weight }}
+        <a href="{% url 'assessment-edit' offering.pk assessment.pk %}">Edit {{ assessment.title }}</a>
+        <a href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Map learning outcomes</a>
+        <a href="{% url 'assessment-grades' offering.pk assessment.pk %}">Grades for {{ assessment.title }}</a>
+      </li>
+    {% empty %}
+      <li>No assessments yet.</li>
+    {% endfor %}
+  </ul>
+  <h2>{% if form.instance.pk %}Edit assessment{% else %}Add assessment{% endif %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save assessment</button>
+    {% if form.instance.pk %}<a href="{% url 'assessments' offering.pk %}">Cancel</a>{% endif %}
+  </form>
+</section>
+{% endblock %}

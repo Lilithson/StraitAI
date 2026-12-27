@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>StraitAI | CSE 321 report</title>
+<link rel="stylesheet" href="report.css">
+<main>
+  <article>
+    <header>
+      <h1>StraitAI · CSE 321 Data and System Architecture</h1>
+      <p>Faruk Emre Afşar · İpek Ertürk · Begüm Uzuner · Berkay Bıyık</p>
+      <p><a href="https://github.com/Lilithson/StraitAI">https://github.com/Lilithson/StraitAI</a></p>
+    </header>
+    <h2>1. Introduction</h2>
+    <p>StraitAI connects course grades to the eleven official Computer Engineering program outcomes. Department heads manage offerings and review mappings. Instructors enter grades or preview a CSV batch. Students can inspect and print their own results, including the weights and missing inputs behind each score.</p>
+    <p>The synthetic CSE311 example starts with grades of 90 and 80. With weights 0.6 and 0.4, the first learning outcome is 86.0. The second uses 0.4 and 1, giving 116 ÷ 1.4 ≈ 82.9. The program outcome uses a 2:1 ratio and displays 85.0. The calculation retains decimal precision through both stages.</p>
+    <h2>2. System Design</h2>
+    <figure>
+      <figcaption>Request and data flow · current application</figcaption>
+      <div class="diagram">
+        <div class="box">Browser<br>HTML forms, CSV and print</div><span class="arrow">↔</span>
+        <div class="box">Django 5.2<br>URLs, sessions and role checks</div><span class="arrow">↔</span>
+        <div class="box">Services and ORM<br>Grades, outcomes and reports</div><span class="arrow">↔</span>
+        <div class="box">PostgreSQL 16<br>Academic rows and sessions</div>
+      </div>
+    </figure>
+    <p>Django renders templates on the server. <code>academics/views.py</code> scopes each request to the signed-in user. <code>grade_import/</code> previews and confirms batches. <code>outcomes/services.py</code> computes scores from current mappings and grades. <code>reports/</code> supplies course and department aggregates. The student report uses the browser's print dialog.</p>
+    <p>The pilot runs with a single relational database. It uses Django's database-backed sessions. The application has no separate cache, notification service or external data integration. GitHub Actions checks the application independently of the runtime.</p>
+    <figure>
+      <figcaption>Class and object relationships · Elif's midterm</figcaption>
+      <div class="diagram">
+        <div class="box">StudentProfile<br>DEMO001</div><span class="arrow">→</span>
+        <div class="box">Enrollment<br>CSE311 · Fall 2026</div><span class="arrow">→</span>
+        <div class="box">Grade<br>90.00</div><span class="arrow">←</span>
+        <div class="box">Assessment<br>Midterm</div>
+      </div>
+      <div class="diagram">
+        <div class="box">Assessment<br>Midterm</div><span class="arrow">→</span>
+        <div class="box">Assessment<wbr>LOMapping<br>weight 0.6</div><span class="arrow">→</span>
+        <div class="box">Learning<wbr>Outcome<br>LO 1</div><span class="arrow">→</span>
+        <div class="box">LOPOMapping<br>weight 2</div><span class="arrow">→</span>
+        <div class="box">Program<wbr>Outcome<br>PO 1</div>
+      </div>
+    </figure>
+    <p>The object example follows one path through the model. The project grade also contributes to LO 1. A separate edge links LO 2 to PO 1 with weight 1. The mapping classes store these edge-specific weights.</p>
+  </article>
+  <article>
+    <h2>3. Data Model</h2>
+    <figure>
+      <figcaption>Relational model · arrows point from parent to dependent rows</figcaption>
+      <div class="diagram">
+        <div class="box">Department</div><span class="arrow">1 → N</span>
+        <div class="box">Course</div><span class="arrow">1 → N</span>
+        <div class="box">Course<wbr>Offering</div><span class="arrow">1 → N</span>
+        <div class="box">Assessment</div>
+      </div>
+      <div class="diagram">
+        <div class="box">StudentProfile</div><span class="arrow">→</span>
+        <div class="box">Enrollment</div><span class="arrow">←</span>
+        <div class="box">CourseOffering</div><span class="arrow">→</span>
+        <div class="box">LearningOutcome</div>
+      </div>
+      <div class="diagram">
+        <div class="box">Enrollment</div><span class="arrow">→</span>
+        <div class="box">Grade</div><span class="arrow">←</span>
+        <div class="box">Assessment</div><span class="arrow">→</span>
+        <div class="box">Assessment<wbr>LOMapping</div><span class="arrow">←</span>
+        <div class="box">Learning<wbr>Outcome</div>
+      </div>
+      <div class="diagram">
+        <div class="box">Learning<wbr>Outcome</div><span class="arrow">→</span>
+        <div class="box">LOPOMapping</div><span class="arrow">←</span>
+        <div class="box">Program<wbr>Outcome</div><span class="arrow">←</span>
+        <div class="box">Department</div>
+      </div>
+    </figure>
+    <p>Each offering references one course, term and instructor. The unique course–term pair lets a repeated course have its own syllabus mappings. Each student belongs to one department. The department head refers to a Django user. Student and instructor profiles each have a one-to-one user link.</p>
+    <h3>Why normalize the operational database?</h3>
+    <p>Storing the course title once avoids inconsistent copies on enrollments and grades. Enrollment resolves the student–offering relationship. Grade holds a score for one enrollment and assessment. The unique pairs on enrollments, grades and mappings prevent duplicates. The database checks grade ranges and positive weights. Model validation and scoped views enforce same-offering and department rules.</p>
+    <p>A document per student would make one profile convenient to read, but a shared mapping change would require updating many copies. The current model uses joins and calculates the result at read time. The dashboard is a student-shaped projection of the normalized records.</p>
+    <h3>Analytical alternatives</h3>
+    <p>A star schema could put grade events in a fact table with student, course, term and assessment dimensions. A snowflake could separate course from department and term. Both would need a policy for mapping changes and historical snapshots. For this pilot, the same PostgreSQL instance supports transactional writes and analytical reads. The report queries fetch a scoped roster and grades together, then compute the weighted aggregates in Python.</p>
+    <p class="note">Implementation evidence · <a href="https://github.com/Lilithson/StraitAI/blob/17c9f91/academics/models.py">academic models</a> and <a href="https://github.com/Lilithson/StraitAI/tree/17c9f91/academics/migrations">migrations</a>. Design context · Designing Data-Intensive Applications, printed pp. 27–43 and 90–103.</p>
+  </article>
+  <article>
+    <h2>Data Model · measured table sizes</h2>
+    <p>Snapshot taken on 27 December 2026 at <code>17c9f91</code> on PostgreSQL 16.16 after fresh migrations and <code>seed_demo</code>, before sign-in. The 23 public tables include Django's authentication and session records. These measurements describe the synthetic rehearsal database. The release candidate uses the same schema.</p>
+    <table class="sizes">
+      <thead><tr><th>Table</th><th>Columns</th><th>Rows</th><th>Heap bytes</th><th>Index bytes</th><th>Total bytes</th></tr></thead>
+      <tbody>
+        <tr><td>academics_academicterm</td><td>5</td><td>1</td><td>8,192</td><td>49,152</td><td>57,344</td></tr>
+        <tr><td>academics_assessment</td><td>4</td><td>3</td><td>8,192</td><td>49,152</td><td>57,344</td></tr>
+        <tr><td>academics_assessmentlomapping</td><td>4</td><td>5</td><td>8,192</td><td>65,536</td><td>73,728</td></tr>
+        <tr><td>academics_course</td><td>4</td><td>2</td><td>8,192</td><td>49,152</td><td>57,344</td></tr>
+        <tr><td>academics_courseoffering</td><td>4</td><td>2</td><td>8,192</td><td>81,920</td><td>90,112</td></tr>
+        <tr><td>academics_department</td><td>4</td><td>1</td><td>8,192</td><td>65,536</td><td>73,728</td></tr>
+        <tr><td>academics_enrollment</td><td>3</td><td>3</td><td>8,192</td><td>65,536</td><td>73,728</td></tr>
+        <tr><td>academics_grade</td><td>4</td><td>3</td><td>8,192</td><td>65,536</td><td>73,728</td></tr>
+        <tr><td>academics_instructorprofile</td><td>2</td><td>1</td><td>8,192</td><td>32,768</td><td>40,960</td></tr>
+        <tr><td>academics_learningoutcome</td><td>4</td><td>3</td><td>8,192</td><td>49,152</td><td>65,536</td></tr>
+        <tr><td>academics_lopomapping</td><td>4</td><td>4</td><td>8,192</td><td>65,536</td><td>73,728</td></tr>
+        <tr><td>academics_programoutcome</td><td>4</td><td>11</td><td>8,192</td><td>49,152</td><td>65,536</td></tr>
+        <tr><td>academics_studentprofile</td><td>4</td><td>2</td><td>8,192</td><td>81,920</td><td>90,112</td></tr>
+        <tr><td>auth_group</td><td>2</td><td>2</td><td>8,192</td><td>49,152</td><td>57,344</td></tr>
+        <tr><td>auth_group_permissions</td><td>3</td><td>0</td><td>0</td><td>32,768</td><td>32,768</td></tr>
+        <tr><td>auth_permission</td><td>4</td><td>76</td><td>8,192</td><td>49,152</td><td>57,344</td></tr>
+        <tr><td>auth_user</td><td>11</td><td>4</td><td>8,192</td><td>49,152</td><td>65,536</td></tr>
+        <tr><td>auth_user_groups</td><td>3</td><td>3</td><td>8,192</td><td>65,536</td><td>73,728</td></tr>
+        <tr><td>auth_user_user_permissions</td><td>3</td><td>0</td><td>0</td><td>32,768</td><td>32,768</td></tr>
+        <tr><td>django_admin_log</td><td>8</td><td>0</td><td>0</td><td>24,576</td><td>32,768</td></tr>
+        <tr><td>django_content_type</td><td>3</td><td>19</td><td>8,192</td><td>32,768</td><td>40,960</td></tr>
+        <tr><td>django_migrations</td><td>4</td><td>25</td><td>8,192</td><td>16,384</td><td>32,768</td></tr>
+        <tr><td>django_session</td><td>3</td><td>0</td><td>0</td><td>24,576</td><td>32,768</td></tr>
+      </tbody>
+    </table>
+    <p>Column counts come from Django's PostgreSQL introspection. The same query pattern was run for each table. Heap size is the main relation fork. Total size includes auxiliary storage and indexes. A small table can occupy a full data page, and an empty table can still have indexes.</p>
+    <pre>SELECT count(*), pg_relation_size('academics_grade'),
+       pg_indexes_size('academics_grade'),
+       pg_total_relation_size('academics_grade')
+FROM academics_grade;</pre>
+  </article>
+  <article>
+    <h2>4. Scalability &amp; Fault Tolerance</h2>
+    <p>The workload combines short grade writes with report reads. Existing B-tree indexes support primary keys, unique pairs and foreign-key lookups. The course enrollment plan uses the offering index. The department report reads every enrollment in the test department, so PostgreSQL chooses a sequential scan. A hash index would support equality lookups, while a log-structured engine would introduce write batching and compaction. The current access paths use PostgreSQL's B-trees.</p>
+    <figure>
+      <figcaption>Median report response time · 1,000 synthetic students</figcaption>
+      <div class="chart">
+        <span>Course · original</span><div class="bar" style="--length:8.66%"></div><strong>90.54 ms</strong>
+        <span>Course · revised</span><div class="bar" style="--length:4.39%"></div><strong>45.89 ms</strong>
+        <span>Department · original</span><div class="bar" style="--length:100%"></div><strong>1,045 ms</strong>
+        <span>Department · revised</span><div class="bar" style="--length:38.24%"></div><strong>399.67 ms</strong>
+      </div>
+    </figure>
+    <p>Each sample used 20 warm requests, 10,000 enrollments and 27,000 grades. Both reports moved from 14 to 13 queries. Removing the default enrollment ordering eliminated a sort, and selecting only identifiers and scores reduced Python object creation. The department p95 fell from 1,092.59 to 426.15 ms. These are single-client measurements. The <a href="https://github.com/Lilithson/StraitAI/blob/17c9f91/docs/testing/reporting-efficiency.md">benchmark record</a> includes the plans and sample limits.</p>
+    <p>A materialized view or cube could reduce repeated calculations but would require a refresh policy after grade and mapping edits. Partitioning by term would help only if queries regularly prune other terms. Replicas could improve read capacity or availability, with possible lag. The pilot uses one instance. Its backup drill restored a custom-format dump into a second database and reproduced all demo scores. Recovery from host loss would require an off-host copy.</p>
+    <h2>5. Consistency</h2>
+    <p>PostgreSQL reported <code>read committed</code>. Each statement reads committed data as of its start. Multiple report queries can therefore see edits made between statements. For writes, Django's <code>transaction.atomic()</code> groups the changes. The instructor's grade entry and CSV confirmation lock the offering and relevant enrollment rows. The import rechecks the preview's previous scores before applying the batch.</p>
+    <p>A stale row aborts the entire import. A test forced an update failure after an insert and verified that the insert rolled back. Two competing confirmations produced one complete batch and one stale-preview error. Unique pairs and range checks protect the stored state. A successful commit persists the batch, and the restore drill verifies recovery from a valid dump.</p>
+    <p class="note">Design context · Designing Data-Intensive Applications, printed pp. 69, 79–81, 199–211 and 221–237. Implementation evidence · <code>grade_import/services.py</code> and <code>academics/test_grade_import.py</code>.</p>
+  </article>
+  <article>
+    <h2>6. Teamwork</h2>
+    <p>The team divided the work around the data path from an assessment to a program outcome. The issue numbers below identify the delivered work. Each integration required a student review of the published revision and a successful PostgreSQL check.</p>
+    <table>
+      <thead><tr><th>Member</th><th>Responsibility and evidence</th></tr></thead>
+      <tbody>
+        <tr><th>Faruk Emre Afşar</th><td>Academic terms and outcome catalog (#3), course offerings (#4), synthetic integrity checks (#23), department report (#16) and measured report queries (#18).</td></tr>
+        <tr><th>İpek Ertürk</th><td>Role journeys (#22), student dashboard (#12), calculation breakdown (#14), printable student report (#17) and academic delivery (#19).</td></tr>
+        <tr><th>Begüm Uzuner</th><td>Enrollment (#5), role access (#6), instructor outcomes and mappings (#7–9), grade entry (#10), course reporting (#15) and role acceptance (#20).</td></tr>
+        <tr><th>Berkay Bıyık</th><td>Decimal calculations (#11), CSV import (#13), consistency tests and release verification (#21).</td></tr>
+      </tbody>
+    </table>
+    <h3>How the components came together</h3>
+    <p>Begüm's grade-entry path stores one score per enrollment and assessment. Berkay's calculation service consumes those scores and the mappings. İpek's breakdown exposes the same numerator and denominator that the service uses. Faruk's department report averages the resulting student scores. The synthetic fixture links these components to the same worked example.</p>
+    <p>İpek, Faruk and Begüm approved Berkay’s <a href="https://github.com/Lilithson/StraitAI/pull/47">PR #47</a>. Berkay merged it into <code>develop</code>. The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52120655243">integration run</a> passed on 17c9f91. We repeated the measurements from its downloaded package.</p>
+    <h3>Rehearsal evidence</h3>
+    <p>On 27 December the automated browser rehearsal signed in as the department head, instructor and two students. It rejected an invalid CSV, imported a valid batch and changed a grade from 70 to 75. Elif's outcome calculation remained 85.0. The second student saw 75 and the CSE321 quiz score of 72. A request for Elif's report returned HTTP 404 for the second student.</p>
+    <p class="note">Before printing, confirm the release revision, contributions and oral rehearsal.</p>
+  </article>
+</main>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Program outcome mappings | StraitAI{% endblock %}
+{% block content %}
+<section>
+  <a href="{% url 'instructor-dashboard' %}">Assigned courses</a>
+  <h1>{{ offering.course.code }} · {{ offering.term.name }}</h1>
+  <h2>Program outcome mappings</h2>
+  {% include "academics/program_mapping_list.html" %}
+  {% if not form.fields.learning_outcome.queryset %}
+    <a href="{% url 'learning-outcomes' offering.pk %}">Create a learning outcome first</a>
+  {% elif not form.fields.program_outcome.queryset %}
+    <p>No program outcomes are available. Contact your department head.</p>
+  {% else %}
+    <h2>{% if form.instance.pk %}Edit mapping{% else %}Add mapping{% endif %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save mapping</button>
+      {% if form.instance.pk %}<a href="{% url 'program-mappings' offering.pk %}">Cancel</a>{% endif %}
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

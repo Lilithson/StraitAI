@@ -1,0 +1,19 @@
+<ul>
+  {% for mapping in mappings %}
+    <li>
+      {% if department %}
+        <strong>{{ mapping.learning_outcome.offering.course.code }} · {{ mapping.learning_outcome.offering.term.name }}</strong>
+      {% endif %}
+      <p><strong>LO {{ mapping.learning_outcome.number }}</strong> {{ mapping.learning_outcome.description }}</p>
+      <p><strong>PO {{ mapping.program_outcome.number }}</strong> {{ mapping.program_outcome.wording }}</p>
+      <p>Contribution weight {{ mapping.weight }} of 5</p>
+      {% if offering %}
+        <a href="{% url 'program-mapping-edit' offering.pk mapping.pk %}">
+          Edit LO {{ mapping.learning_outcome.number }} to PO {{ mapping.program_outcome.number }} mapping
+        </a>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li>No program outcome mappings yet.</li>
+  {% endfor %}
+</ul>

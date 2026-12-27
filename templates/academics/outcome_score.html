@@ -1,0 +1,9 @@
+<p>
+  {% if item.score is None %}
+    No data
+  {% else %}
+    <strong>{{ item.score|floatformat:1 }}</strong>
+    {% if item.partial %}· Partial{% endif %}
+  {% endif %}
+  {% if item.total %}· {{ item.available }} of {{ item.total }} {{ unit }} with scores{% endif %}
+</p>

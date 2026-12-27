@@ -1,0 +1,63 @@
+{% if item.contributions %}
+  {% if not printable %}<details>
+    <summary>Show calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}</summary>
+  {% endif %}
+    <div class="breakdown" role="region" tabindex="0" aria-label="Calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}">
+      <table>
+        <thead>
+          <tr>
+            {% if program %}
+              <th scope="col">Course and learning outcome</th>
+              <th scope="col">LO score</th>
+              <th scope="col">LO-to-PO weight</th>
+            {% else %}
+              <th scope="col">Assessment</th>
+              <th scope="col">Grade</th>
+              <th scope="col">Assessment weight</th>
+              <th scope="col">Assessment-to-LO weight</th>
+            {% endif %}
+            <th scope="col">Score × mapping weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for part in item.contributions %}
+            <tr>
+              {% if program %}
+                <th scope="row">
+                  <a href="#lo-{{ part.source.pk }}">{{ part.source.offering.course.code }} ·
+                    {{ part.source.offering.term.name }} · LO {{ part.source.number }}</a>
+                  <br>{{ part.source.description }}
+                </th>
+                <td data-label="LO score"><span>{{ part.score|floatformat:6|default:"No data" }}</span></td>
+              {% else %}
+                <th scope="row">{{ part.source.title }}</th>
+                <td data-label="Grade"><span>{{ part.score|floatformat:2|default:"Not entered" }}</span></td>
+                <td data-label="Assessment weight"><span>{{ part.source.weight|floatformat:"-4" }}</span></td>
+              {% endif %}
+              <td data-label="{% if program %}LO-to-PO{% else %}Assessment-to-LO{% endif %} weight">
+                <span>{{ part.weight|floatformat:"-4" }}</span>
+              </td>
+              <td data-label="Score × mapping weight">
+                <span>{% if part.product is None %}Excluded{% else %}{{ part.product|floatformat:6 }}{% endif %}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="{% if program %}2{% else %}3{% endif %}">Included totals</th>
+            <td data-label="Mapping weights"><span>{{ item.denominator|floatformat:"-4" }}</span></td>
+            <td data-label="Weighted scores"><span>{{ item.numerator|floatformat:6 }}</span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% if item.score is not None %}
+      <p>{{ item.numerator|floatformat:6 }} ÷ {{ item.denominator|floatformat:"-4" }} ≈
+        <strong>{{ item.score|floatformat:1 }}</strong></p>
+    {% else %}
+      <p>No score is available because the included weight is zero.</p>
+    {% endif %}
+    {% if not program and not printable %}<p>Assessment weight applies to the course grade. This calculation uses the assessment-to-LO weight.</p>{% endif %}
+  {% if not printable %}</details>{% endif %}
+{% endif %}
