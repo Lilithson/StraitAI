@@ -124,6 +124,22 @@ Instructors open **Assessments** for an assigned offering, choose **Grades** for
 
 The entry page previews the learning outcomes mapped to that assessment using the student's saved scores. It uses the assessment-to-LO mapping weights, omits missing grades and includes zero scores. The graded assessment count shows coverage. The preview displays one decimal place and recalculates from saved records on each visit.
 
+## Bulk grade import
+
+Instructors open **Grades** for an assigned assessment and select **Import grades from CSV**. Download the template and add one row per enrolled student. The file must be UTF-8 CSV with the exact header below. A UTF-8 byte order mark is accepted. Use up to 5,000 data rows and 1 MB per file.
+
+```text
+student_number,score
+DEMO001,88.25
+DEMO002,0
+```
+
+The example targets the synthetic CSE311 Midterm. Student numbers are matched exactly after trimming surrounding whitespace. Scores range from 0 to 100 with up to two decimal places. A blank score is invalid. Students omitted from the file retain their grades.
+
+Choose **Preview grades** to compare current and proposed scores. Correct any duplicate student numbers, unknown enrollments, invalid values or malformed rows and upload again. Previewing saves nothing. **Confirm import** applies the valid batch in one transaction and reports created, updated and unchanged counts.
+
+The preview expires after 15 minutes and belongs to the instructor and assessment that generated it. Confirmation checks the current assignment, enrollments and previous scores. A changed grade or enrollment rejects the entire batch. Upload again to review the new values. A repeated confirmation with changed grades is rejected. An unchanged batch performs no grade writes.
+
 ## Student dashboard
 
 Sign in as a student to see enrolled courses and assessment grades. Select a term and choose **Apply** to filter the course list. **Not entered** indicates a missing grade. A recorded zero appears as 0.00. Expand a course to see its learning outcomes and coverage.
