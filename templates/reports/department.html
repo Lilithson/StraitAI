@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Department performance | StraitAI{% endblock %}
+{% block page_styles %}
+<style>
+  .filters { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; }
+  .filters select { padding: .65rem; max-width: 100%; font: inherit; }
+  .filters input { width: 8rem; font: inherit; }
+  .report-table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .75rem .5rem; border-bottom: 1px solid #d8e1e4; vertical-align: top; }
+  thead { background: #e8f2f2; }
+  tbody th { width: 42%; }
+  .wording { display: block; margin-top: .3rem; font-weight: normal; overflow-wrap: anywhere; }
+  .rank { display: block; font-size: .85em; color: #006b73; }
+  .below { color: #9d2633; font-weight: bold; }
+  @media print {
+    header, .skip, .controls { display: none; }
+    :root, section { background: white; color: black; }
+    main, section { width: 100%; margin: 0; border: 0; padding: 0; }
+    .report-table { overflow: visible; }
+    table { font-size: 10pt; }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+    th, td { padding: .35rem; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section>
+  <a class="controls" href="{% url 'department-dashboard' %}">Department workspace</a>
+  <h1>Department performance</h1>
+  <p>{{ department }}</p>
+  {% if filters %}
+    <form class="filters controls" method="get">
+      <div>{{ filters.term.label_tag }}{{ filters.term }}{{ filters.term.errors }}</div>
+      <div><label for="{{ filters.target.id_for_label }}">Target (optional)</label>
+        {{ filters.target }}{{ filters.target.errors }}</div>
+      <button type="submit">Apply</button>
+      {% if term %}<button type="button" onclick="window.print()">Print report</button>{% endif %}
+    </form>
+  {% else %}
+    <p>No course offerings in this department.</p>
+  {% endif %}
+  {% if term %}
+    <h2>{{ term.name }} · {{ term.code }}</h2>
+    <p>{{ student_count }} enrolled student{{ student_count|pluralize }}{% if target is not None %} · Target {{ target }} / 100{% endif %}</p>
+    {% if not student_count %}<p>No students enrolled in this term.</p>{% endif %}
+    <p>Each student's program outcome score counts once. The average divides the sum of available
+      scores by the number of students with a score. Zero counts. Partial scores use available
+      grades and include at least one missing input. Missing counts students without a score.</p>
+    <div class="report-table" role="region" aria-label="Program outcome results" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Program outcome</th>
+            <th scope="col">Average / 100</th>
+            <th scope="col">Scored</th>
+            <th scope="col">Partial</th>
+            <th scope="col">Missing</th>
+            <th scope="col">Mapped courses</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row">PO {{ row.outcome.number }}
+                <span class="wording">{{ row.outcome.wording }}</span>
+              </th>
+              <td>
+                {% if row.average is None %}
+                  No data
+                {% else %}
+                  <strong>{{ row.average|floatformat:1 }}</strong>
+                  {% if row.average == strongest %}<span class="rank">Strongest</span>{% endif %}
+                  {% if row.average == weakest %}<span class="rank">Weakest</span>{% endif %}
+                  {% if target is not None and row.average < target %}<span class="rank below">Below target</span>{% endif %}
+                {% endif %}
+              </td>
+              <td>{{ row.scored }}</td>
+              <td>{{ row.partial }}</td>
+              <td>{{ row.missing }}</td>
+              <td>{{ row.courses|join:", "|default:"None" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">No program outcomes configured.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

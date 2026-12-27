@@ -100,6 +100,14 @@ Instructors select **Program outcome mappings** for an assigned offering. Choose
 
 Department heads select **Review program outcome mappings** beside a department on their dashboard. The read-only list shows the course, term, both outcome descriptions and contribution weight across the department's offerings.
 
+## Department performance report
+
+Department heads select **Department performance report** beside a department. The report defaults to the most recent term with an offering in that department. Select a term and optionally enter a target from 0 to 100. Choose **Apply** to update the report or **Print report** to print the selected results.
+
+Each student enrolled in the term counts once per program outcome. The report combines that student's mapped learning outcomes across enrolled offerings using the same weights as the student dashboard. It then averages the available student scores with equal weight. **Scored** is the denominator. **Partial** counts scored students with missing inputs. **Missing** counts enrolled students without a score. Mapped courses show where the outcome is taught.
+
+Rankings and target comparisons use unrounded averages. Ties share the strongest or weakest label. Outcomes without scores show **No data** and are excluded from rankings. With the synthetic fixture and a target of 80, PO 1 is strongest at 85.0 and PO 3 is weakest at 72.0.
+
 ## Grade entry
 
 Instructors open **Assessments** for an assigned offering, choose **Grades** for an assessment and select an enrolled student. Enter a score from 0 to 100 with up to two decimal places. A missing grade appears as **Not entered**. Use **Edit grade** to change a saved score. If the grade changed since the form opened, reload it before saving.

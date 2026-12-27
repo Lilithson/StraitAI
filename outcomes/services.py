@@ -31,6 +31,20 @@ def learning_score(outcome, grades):
     )
 
 
+def program_score(outcome, links):
+    score = weighted_average((result.score, weight) for result, weight in links)
+    available = sum(result.score is not None for result, _ in links)
+    return OutcomeScore(
+        outcome=outcome,
+        score=score,
+        available=available,
+        total=len(links),
+        partial=score is not None and (
+            available < len(links) or any(result.partial for result, _ in links)
+        ),
+    )
+
+
 def student_scores(student):
     """Recompute both stages from the student's current enrollments and mappings."""
     grades = dict(
@@ -53,20 +67,8 @@ def student_scores(student):
         for mapping in outcome.program_mappings.all():
             contributions[mapping.program_outcome_id].append((result, mapping.weight))
 
-    program_scores = []
-    for outcome in student.department.program_outcomes.all():
-        links = contributions[outcome.pk]
-        score = weighted_average((result.score, weight) for result, weight in links)
-        available = sum(result.score is not None for result, _ in links)
-        program_scores.append(
-            OutcomeScore(
-                outcome=outcome,
-                score=score,
-                available=available,
-                total=len(links),
-                partial=score is not None and (
-                    available < len(links) or any(result.partial for result, _ in links)
-                ),
-            )
-        )
+    program_scores = [
+        program_score(outcome, contributions[outcome.pk])
+        for outcome in student.department.program_outcomes.all()
+    ]
     return learning_scores, program_scores
