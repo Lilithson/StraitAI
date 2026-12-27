@@ -1,0 +1,6 @@
+<ol class="steps" aria-label="CSV import progress">
+  <li{% if not rows and not summary %} aria-current="step"{% else %} class="complete"{% endif %}>Upload</li>
+  <li{% if rows or summary %} class="complete"{% endif %}>Preview</li>
+  <li{% if error and rows %} aria-current="step" class="rejected"{% elif token or summary %} class="complete"{% endif %}>Validation</li>
+  <li{% if token or summary %} aria-current="step"{% endif %}>{% if summary %}Complete{% else %}Confirmation{% endif %}</li>
+</ol>

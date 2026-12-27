@@ -1,23 +1,80 @@
-{% extends "base.html" %}
-{% block title %}Assessment grades | StraitAI{% endblock %}
+{% extends "workspace/instructor.html" %}
+{% load static %}
+{% block title %}Gradebook · {{ assessment.title }} | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <a href="{% url 'assessments' offering.pk %}">Assessments</a>
-  <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
-  <h2>Grades</h2>
-  <a href="{% url 'grade-import' offering.pk assessment.pk %}">Import grades from CSV</a>
-  <ul>
-    {% for enrollment in roster %}
-      <li>
-        <strong>{{ enrollment.student.student_number }}</strong> · {{ enrollment.student.user.get_full_name }}
-        · {{ enrollment.score|default_if_none:"Not entered" }}
-        <a href="{% url 'grade-entry' offering.pk assessment.pk enrollment.pk %}">
-          {% if enrollment.score is None %}Enter{% else %}Edit{% endif %} grade for {{ enrollment.student.student_number }}
-        </a>
-      </li>
-    {% empty %}
-      <li>No enrolled students.</li>
-    {% endfor %}
-  </ul>
-</section>
+  <div class="page-head grade-heading">
+    <h1>Gradebook <span class="context-name">{{ assessment.title }}</span></h1>
+    <a class="button" href="{% url 'grade-import' offering.pk assessment.pk %}">{% include "shared/icon.html" with name="upload" %}<span>Import <span class="long-label">grades from </span>CSV</span></a>
+  </div>
+  {% if roster %}
+    <div class="analytics panel" data-distribution="grade-rows" hidden>
+      {% include "shared/distribution.html" %}
+      <section class="completion">
+        <h2>Grade entry</h2>
+        <p class="total"><strong data-recorded></strong> <span>of {{ roster|length }} recorded</span></p>
+        <progress aria-label="Grades recorded" max="{{ roster|length }}" value="0"></progress>
+        <p class="fine"><b data-missing></b> remaining</p>
+      </section>
+      <section class="assessment-info">
+        <h2>Assessment details</h2>
+        <div class="heading"><span>Course grade weight</span><strong>{{ assessment.weight|floatformat:"-4" }}</strong></div>
+        <a href="{% url 'assessment-mappings' offering.pk assessment.pk %}">Learning outcome mappings {% include "shared/icon.html" with name="right" %}</a>
+        <a href="{% url 'course-report' offering.pk %}">Averages and outcomes {% include "shared/icon.html" with name="right" %}</a>
+      </section>
+    </div>
+    <section class="panel flush register">
+      <div class="table-tools">
+        <h2>Students <span class="count">{{ roster|length }}</span></h2>
+        <div class="row-tools" hidden>
+          <div class="input-icon">
+            {% include "shared/icon.html" with name="search" %}
+            <label class="sr-only" for="student-search">Search by name or student number</label>
+            <input id="student-search" type="search" placeholder="Search" autocomplete="off">
+          </div>
+          <label class="sr-only" for="grade-state">Grade status</label>
+          <select id="grade-state">
+            <option value="">All grades</option>
+            <option value="recorded">Recorded</option>
+            <option value="missing">Missing</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll roster-scroll" role="region" tabindex="0" aria-label="Assessment grades">
+        <table class="roster">
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Student number</th>
+              <th scope="col"><div class="scale-head"><span>Score / 100</span><span>{{ assessment.title }}</span></div></th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="grade-rows">
+            {% for enrollment in roster %}
+              {% with person=enrollment.student.user number=enrollment.student.student_number %}
+                <tr>
+                  <th scope="row">
+                    <div class="person">
+                      <span class="avatar" aria-hidden="true">{% if person.get_full_name %}{{ person.first_name|first }}{{ person.last_name|first }}{% else %}{% include "shared/icon.html" with name="user" %}{% endif %}</span>
+                      <span>{{ person.get_full_name|default:number }}{% if person.get_full_name %}<small>{{ number }}</small>{% endif %}</span>
+                    </div>
+                  </th>
+                  <td>{{ number }}</td>
+                  <td>{% include "shared/score.html" with value=enrollment.score grade=True %}</td>
+                  <td>
+                    <a class="edit-link" href="{% url 'grade-entry' offering.pk assessment.pk enrollment.pk %}">
+                      {% if enrollment.score is None %}{% include "shared/icon.html" with name="plus" %}Enter{% else %}{% include "shared/icon.html" with name="edit" %}Edit{% endif %}<span class="sr-only"> grade for {{ number }}</span>
+                    </a>
+                  </td>
+                </tr>
+              {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="filter-feedback" role="status"></p>
+    </section>
+    <script src="{% static 'straitai/charts.js' %}" defer></script>
+    <script src="{% static 'straitai/roster.js' %}" defer></script>
+  {% else %}<p class="panel empty">No enrolled students.</p>{% endif %}
 {% endblock %}

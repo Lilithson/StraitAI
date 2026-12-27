@@ -1,21 +1,27 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
 {% block title %}Instructor workspace | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <h1>Instructor workspace</h1>
-  <h2>Assigned courses</h2>
-  <ul>
+  {% include "shared/banner.html" with heading="Instructor workspace" description="Manage learning outcomes, assessments and grades for each course offering." %}
+  <h2 class="section-title">Assigned courses <span class="count">{{ offerings|length }}</span></h2>
+  <div class="cards">
     {% for offering in offerings %}
-      <li>
-        <strong>{{ offering.course.code }} · {{ offering.course.title }} · {{ offering.term.name }}</strong>
-        <a href="{% url 'learning-outcomes' offering.pk %}">Learning outcomes</a>
-        <a href="{% url 'assessments' offering.pk %}">Assessments</a>
-        <a href="{% url 'program-mappings' offering.pk %}">Program outcome mappings</a>
-        <a href="{% url 'course-report' offering.pk %}">Course performance report</a>
-      </li>
+      <section class="panel flush">
+        <div class="panel-top">
+          <div class="heading">
+            <span class="code">{{ offering.course.code }}</span>
+            <span class="term">{% include "shared/icon.html" with name="calendar" %}{{ offering.term.name }}</span>
+          </div>
+          <h3>{{ offering.course.title }}</h3>
+        </div>
+        <nav class="links" aria-label="{{ offering.course.code }} {{ offering.term.name }}">
+          <a href="{% url 'learning-outcomes' offering.pk %}">{% include "shared/icon.html" with name="target" %}Learning outcomes</a>
+          <a href="{% url 'assessments' offering.pk %}">{% include "shared/icon.html" with name="report" %}Assessments and gradebook</a>
+          <a href="{% url 'program-mappings' offering.pk %}">{% include "shared/icon.html" with name="map" %}Program outcome mappings</a>
+          <a href="{% url 'course-report' offering.pk %}">{% include "shared/icon.html" with name="chart" %}Course performance report</a>
+        </nav>
+      </section>
     {% empty %}
-      <li>No assigned courses. Contact your department head about course assignments.</li>
+      <p class="panel empty">No assigned courses. Contact your department head about course assignments.</p>
     {% endfor %}
-  </ul>
-</section>
+  </div>
 {% endblock %}

@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block title %}{{ title }} | StraitAI administration{% endblock %}
+{% block responsive %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'straitai/admin.css' %}">
+{% endblock %}
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}">{% include "shared/brand.html" %}</a>
+    <span class="admin-role">
+      {% if user.is_superuser %}
+        Superuser
+      {% else %}
+        Administration
+        {% for app in available_apps %}
+          {% if app.app_label == "academics" %}
+            {% for model in app.models %}{% if model.object_name == "Department" %} · Department Head{% endif %}{% endfor %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </span>
+  </div>
+  {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}

@@ -1,9 +1,5 @@
-<p>
-  {% if item.score is None %}
-    No data
-  {% else %}
-    <strong>{{ item.score|floatformat:1 }}</strong>
-    {% if item.partial %}· Partial{% endif %}
-  {% endif %}
-  {% if item.total %}· {{ item.available }} of {{ item.total }} {{ unit }} with scores{% endif %}
-</p>
+<div class="result">
+  {% include "shared/score.html" with value=item.score %}
+  {% if item.partial %}<span class="badge pending">Partial</span>{% endif %}
+  {% if item.total %}<span class="muted">{{ item.available }} of {{ item.total }} {{ unit }}{{ item.total|pluralize }} with scores</span>{% endif %}
+</div>

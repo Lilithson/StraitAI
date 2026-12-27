@@ -1,28 +1,23 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
 {% block title %}Learning outcomes | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <a href="{% url 'instructor-dashboard' %}">Assigned courses</a>
-  <h1>{{ offering.course.code }} · {{ offering.term.name }}</h1>
-  <h2>Learning outcomes</h2>
-  <ul>
-    {% for outcome in outcomes %}
-      <li>
-        <strong>LO {{ outcome.number }}</strong> {{ outcome.description }}
-        <a href="{% url 'learning-outcome-edit' offering.pk outcome.pk %}">Edit LO {{ outcome.number }}</a>
-      </li>
-    {% empty %}
-      <li>No learning outcomes yet.</li>
-    {% endfor %}
-  </ul>
-  <h2>{% if form.instance.pk %}Edit learning outcome{% else %}Add learning outcome{% endif %}</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save outcome</button>
-    {% if form.instance.pk %}
-      <a href="{% url 'learning-outcomes' offering.pk %}">Cancel</a>
-    {% endif %}
-  </form>
-</section>
+  <div class="page-head">
+    <h1>Learning outcomes</h1>
+    <a class="jump-editor" href="#editor">{% if form.instance.pk %}Edit{% else %}Add{% endif %} learning outcome</a>
+  </div>
+  <div class="split">
+    <section class="panel flush" aria-label="Course learning outcomes">
+      {% for outcome in outcomes %}
+        <div class="entry">
+          <div class="heading">
+            <strong class="code">LO {{ outcome.number }}</strong>
+            <a href="{% url 'learning-outcome-edit' offering.pk outcome.pk %}#editor">Edit LO {{ outcome.number }}</a>
+          </div>
+          <p>{{ outcome.description }}</p>
+        </div>
+      {% empty %}<p class="empty">No learning outcomes yet.</p>{% endfor %}
+    </section>
+    {% url 'learning-outcomes' offering.pk as cancel %}
+    {% include "shared/editor.html" with entity="learning outcome" submit="Save outcome" guidance="Use a unique number for each outcome in this offering." %}
+  </div>
 {% endblock %}

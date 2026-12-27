@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block role %}Instructor{% endblock %}
+{% block navigation %}
+  <nav class="primary" aria-label="Instructor navigation">
+    <a href="{% url 'instructor-dashboard' %}"{% if request.resolver_match.url_name == "instructor-dashboard" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="book" %}Assigned courses</a>
+  </nav>
+{% endblock %}
+{% block context %}
+  {% if offering %}
+    <div class="course-nav controls">
+      <div class="course-title">
+        <span class="code">{{ offering.course.code }}</span>
+        <strong>{{ offering.course.title }}</strong>
+        <span class="term">{% include "shared/icon.html" with name="calendar" %}{{ offering.term.name }}</span>
+      </div>
+      {% with page=request.resolver_match.url_name %}
+        <nav class="tabs" aria-label="Course navigation">
+          <a href="{% url 'assessments' offering.pk %}"{% if 'assessment' in page and page != 'assessment-grades' %} aria-current="{% if page == 'assessments' %}page{% else %}location{% endif %}"{% endif %}>{% include "shared/icon.html" with name="report" %}Assessments</a>
+          {% if assessment %}
+            <a href="{% url 'assessment-grades' offering.pk assessment.pk %}"{% if 'grade' in page %} aria-current="{% if page == 'assessment-grades' %}page{% else %}location{% endif %}"{% endif %}>{% include "shared/icon.html" with name="grid" %}Gradebook</a>
+          {% endif %}
+          <a href="{% url 'learning-outcomes' offering.pk %}"{% if 'learning-outcome' in page %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="target" %}Learning outcomes</a>
+          <a href="{% url 'program-mappings' offering.pk %}"{% if 'program-mapping' in page %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="map" %}Program outcome mappings</a>
+          <a href="{% url 'course-report' offering.pk %}"{% if page == 'course-report' %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="chart" %}Course performance report</a>
+        </nav>
+        <script src="{% static 'straitai/tabs.js' %}" defer></script>
+      {% endwith %}
+    </div>
+  {% endif %}
+{% endblock %}

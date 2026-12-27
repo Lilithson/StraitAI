@@ -1,23 +1,26 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
+{% load static %}
 {% block title %}Program outcome mappings | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <a href="{% url 'instructor-dashboard' %}">Assigned courses</a>
-  <h1>{{ offering.course.code }} · {{ offering.term.name }}</h1>
-  <h2>Program outcome mappings</h2>
-  {% include "academics/program_mapping_list.html" %}
-  {% if not form.fields.learning_outcome.queryset %}
-    <a href="{% url 'learning-outcomes' offering.pk %}">Create a learning outcome first</a>
-  {% elif not form.fields.program_outcome.queryset %}
-    <p>No program outcomes are available. Contact your department head.</p>
-  {% else %}
-    <h2>{% if form.instance.pk %}Edit mapping{% else %}Add mapping{% endif %}</h2>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Save mapping</button>
-      {% if form.instance.pk %}<a href="{% url 'program-mappings' offering.pk %}">Cancel</a>{% endif %}
-    </form>
+  <div class="page-head">
+    <h1>Program outcome mappings</h1>
+    {% if form.fields.learning_outcome.queryset and form.fields.program_outcome.queryset %}
+      <a class="jump-editor" href="#editor">{% if form.instance.pk %}Edit{% else %}Add{% endif %} mapping</a>
+    {% endif %}
+  </div>
+  {% if form.fields.learning_outcome.queryset and form.fields.program_outcome.queryset %}
+    {% include "academics/matrix.html" %}
   {% endif %}
-</section>
+  <div class="split">
+    {% include "academics/program_mapping_list.html" %}
+    {% if not form.fields.learning_outcome.queryset %}
+      <a class="panel" href="{% url 'learning-outcomes' offering.pk %}">Create a learning outcome first</a>
+    {% elif not form.fields.program_outcome.queryset %}
+      <p class="panel empty">No program outcomes are available. Contact your department head.</p>
+    {% else %}
+      {% url 'program-mappings' offering.pk as cancel %}
+      {% include "shared/editor.html" with entity="mapping" submit="Save mapping" guidance="Connect one learning outcome to one program outcome. A higher weight gives the learning outcome more influence on that program score." %}
+      <script src="{% static 'straitai/mapping.js' %}" defer></script>
+    {% endif %}
+  </div>
 {% endblock %}
