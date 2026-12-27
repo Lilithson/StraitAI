@@ -49,6 +49,7 @@ jobs:
           cache-to: type=gha,mode=max
   deploy:
     name: Deploy to VPS
+    environment: production
     needs: publish
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
