@@ -1,8 +1,8 @@
 from decimal import Decimal
 
 
-def weighted_average(contributions):
-    """Average available scores using their mapping weights, retaining zero scores."""
+def weighted_totals(contributions):
+    """Return the numerator and denominator of the available weighted scores."""
     total = Decimal(0)
     weight_sum = Decimal(0)
     for score, weight in contributions:
@@ -16,4 +16,10 @@ def weighted_average(contributions):
             raise ValueError("Scores must be finite and between 0 and 100.")
         total += score * weight
         weight_sum += weight
+    return total, weight_sum
+
+
+def weighted_average(contributions):
+    """Average available scores using their mapping weights, retaining zero scores."""
+    total, weight_sum = weighted_totals(contributions)
     return total / weight_sum if weight_sum else None

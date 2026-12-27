@@ -156,6 +156,10 @@ Missing scores contribute neither a value nor a weight. A recorded zero counts. 
 
 For the Elif example, midterm 90 and project 80 yield LO 1 = 86.0 with weights 0.6 and 0.4, and LO 2 = 82.9 with weights 0.4 and 1. PO 1 uses both learning outcomes in a 2:1 ratio and displays 85.0. PO 2 uses LO 2 alone and displays 82.9.
 
+On **My outcomes**, expand **Show calculation** beside a mapped outcome. The program outcome table lists each contributing course, term, learning outcome and LO-to-PO weight. Follow a learning outcome link to inspect the assessments, grades and assessment-to-LO weights. The assessment weight is shown separately for context.
+
+The final row totals the included mapping weights and weighted scores. The calculation divides the weighted sum by the included weight. Missing inputs are marked **Excluded** and contribute to neither total. A recorded zero contributes its weight. The tables display up to six decimal places for intermediate results and one decimal place for the final score. Calculations use the original decimal values.
+
 ## Enrollment management
 
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.
