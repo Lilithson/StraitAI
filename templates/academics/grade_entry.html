@@ -3,6 +3,7 @@
 {% block content %}
   {% url 'assessment-grades' offering.pk assessment.pk as cancel %}
   <a class="inline" href="{{ cancel }}">{% include "shared/icon.html" with name="back" %}Assessment grades</a>
+  <a class="inline" href="{% url 'grade-history' offering.pk assessment.pk enrollment.pk %}">View grade history</a>
   <div class="page-head">
     <h1>{{ assessment.title }} · Grade entry</h1>
     <strong class="code">{{ enrollment.student.student_number }} {{ enrollment.student.user.get_full_name }}</strong>

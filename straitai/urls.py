@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from academics import insights, views
+from academics import audit, insights, views
 from grade_import.views import grade_import
 from reports.course import course_report
 from reports.department import department_report
@@ -92,5 +92,9 @@ urlpatterns = [
          insights.insights, name="course-insights"),
     path("dashboard/instructor/offerings/<int:offering_id>/compare/",
          insights.insights, {"compare": True}, name="course-comparison"),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/<int:enrollment_id>/history/",
+        audit.history, name="grade-history",
+    ),
     path("admin/", admin.site.urls),
 ]

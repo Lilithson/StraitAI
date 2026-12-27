@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from academics.audit import grade_write
 from academics.forms import (
     AssessmentForm, AssessmentLOMappingForm, GradeForm, LearningOutcomeForm, LOPOMappingForm,
 )
@@ -233,7 +234,8 @@ def grade_entry(request, offering_id, assessment_id, enrollment_id):
         grade = Grade(assessment=assessment, enrollment=enrollment)
     form = GradeForm(request.POST if request.method == "POST" else None, instance=grade)
     if form.is_valid():
-        form.save()
+        with grade_write(request.user, "manual"):
+            form.save()
         return redirect("assessment-grades", offering_id=offering.pk, assessment_id=assessment.pk)
     return render(
         request,
