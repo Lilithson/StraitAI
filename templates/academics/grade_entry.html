@@ -1,26 +1,28 @@
-{% extends "base.html" %}
+{% extends "workspace/instructor.html" %}
 {% block title %}Grade entry | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <a href="{% url 'assessment-grades' offering.pk assessment.pk %}">Assessment grades</a>
-  <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
-  <h2>{{ enrollment.student.student_number }} {{ enrollment.student.user.get_full_name }}</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save grade</button>
-  </form>
-  <h2>Learning outcomes from saved grades</h2>
-  <ul>
-    {% for item in preview %}
-      <li>
-        <strong>LO {{ item.outcome.number }}</strong> {{ item.outcome.description }}
-        · {% if item.score is None %}No data{% else %}{{ item.score|floatformat:1 }}{% endif %}
-        · {{ item.available }} of {{ item.total }} assessments graded
-      </li>
-    {% empty %}
-      <li>No learning outcomes mapped to this assessment.</li>
-    {% endfor %}
-  </ul>
-</section>
+  {% url 'assessment-grades' offering.pk assessment.pk as cancel %}
+  <a class="inline" href="{{ cancel }}">{% include "shared/icon.html" with name="back" %}Assessment grades</a>
+  <div class="page-head">
+    <h1>{{ assessment.title }} · Grade entry</h1>
+    <strong class="code">{{ enrollment.student.student_number }} {{ enrollment.student.user.get_full_name }}</strong>
+  </div>
+  <div class="split reversed grade-form">
+    {% include "shared/editor.html" with entity="grade" create="Enter" submit="Save grade" %}
+    <section class="panel flush">
+      <div class="panel-top">
+        <h2>Learning outcomes from saved grades</h2>
+        <p class="muted">This preview reflects the last saved scores.</p>
+      </div>
+      {% for item in preview %}
+        <div class="entry preview-outcome">
+          <strong>LO {{ item.outcome.number }}</strong> · {{ item.outcome.description }}
+          <div class="result">
+            {% include "shared/score.html" with value=item.score %}
+            <span class="muted">{{ item.available }} of {{ item.total }} assessments graded</span>
+          </div>
+        </div>
+      {% empty %}<p class="empty">No learning outcomes mapped to this assessment.</p>{% endfor %}
+    </section>
+  </div>
 {% endblock %}

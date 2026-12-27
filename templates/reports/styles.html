@@ -1,20 +1,40 @@
 <style>
-  .filters { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; }
-  .filters div, .filters select { max-width: 100%; }
-  .filters select { padding: .65rem; font: inherit; }
-  .report-table { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: .75rem .5rem; border-bottom: 1px solid #d8e1e4; vertical-align: top; }
-  thead { background: #e8f2f2; }
   @media print {
-    header, .skip, .controls { display: none; }
-    :root, section { background: white; color: black; }
-    main, section { width: 100%; margin: 0; border: 0; padding: 0; }
-    .report-table { overflow: visible; }
-    table { font-size: 10pt; }
-    tr { break-inside: avoid; }
+    @page { size: A4; margin: 12mm; }
+    .topbar, .skip, .controls, meter, progress, .rail, .report-key .fine, .target-chart, .report-key h3 {
+      display: none !important;
+    }
+    :root { background: white; font-size: 10pt; line-height: 1.24; }
+    body, body * { color: black !important; background: white !important; border-color: #aaa !important; }
+    main.wrap, .panel, .panel-top, .note, .alert, .equation, .breakdown {
+      width: 100%; margin: 0; border: none; box-shadow: none; padding: 0;
+    }
+    .page-head, .report-heading, .panel + .panel, .panel + p, p + .panel,
+    .report .calculation, .breakdown, .result, p { margin: .35rem 0; }
+    body .calculation-body, body .report-help { margin-top: .3rem; }
+    h1 { font-size: 18pt; }
+    h2 { font-size: 14pt; margin: .85rem 0 .3rem; }
+    h3, .panel-top, .report-heading h2 { margin: .65rem 0 .3rem; }
+    .page-head, h1, h2, h3, .breakdown-heading + p, .report-heading { break-after: avoid; }
+    .scroll { overflow: visible; position: static; }
+    table, .breakdown th { min-width: 0; font-size: 9pt; }
+    .data th:first-child { width: 55%; }
+    .data thead th { overflow-wrap: normal; }
+    .data tbody th { font-weight: 400; }
+    .report .outcomes th:first-child { width: 70%; }
+    .department.data th:first-child { width: 43%; }
+    .breakdown td { white-space: normal; }
+    th, td { padding: .21rem .35rem; }
+    thead th { font-size: 9pt; border-bottom: 1pt solid #444 !important; }
+    .score, .pill, .weight, .product, .badge, .no-data, .code {
+      display: inline; padding: 0; font-size: 9pt; border: none; white-space: normal; min-width: 0;
+    }
+    .equation .pill { border: none; }
+    .result { gap: .3rem; font-size: 9pt; }
+    .ranks { display: grid; margin: 0; gap: 0; }
+    .calculation, .course, tr { break-inside: avoid; }
     thead { display: table-header-group; }
-    h3 { break-after: avoid; }
-    th, td { padding: .35rem; }
+    tfoot { display: table-row-group; }
+    a { text-decoration: none; }
   }
 </style>

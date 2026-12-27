@@ -1,20 +1,34 @@
-{% extends "base.html" %}
+{% extends "workspace/department.html" %}
 {% block title %}Department workspace | StraitAI{% endblock %}
 {% block content %}
-<section>
-  <h1>Department workspace</h1>
-  <h2>Your departments</h2>
-  <ul>
-    {% for department in departments %}
-      <li>
-        {{ department.code }} — {{ department.name }}
-        <a href="{% url 'department-mappings' department.pk %}">Review program outcome mappings</a>
-        <a href="{% url 'department-report' department.pk %}">Department performance report</a>
-      </li>
-    {% endfor %}
-  </ul>
-  {% if user.is_staff %}
-    <a href="{% url 'admin:academics_enrollment_changelist' %}">Manage enrollments</a>
-  {% endif %}
-</section>
+  {% include "shared/banner.html" with heading="Department workspace" description="Review how courses contribute to program outcomes and compare performance by term." %}
+  <div class="split organization">
+    <section>
+      <h2 class="section-title">Your departments <span class="count">{{ departments|length }}</span></h2>
+      {% for department in departments %}
+        <div class="panel flush">
+          <div class="panel-top">
+            <span class="code">{{ department.code }}</span>
+            <h3>{{ department.name }}</h3>
+          </div>
+          <nav class="links" aria-label="{{ department.code }}">
+            <a href="{% url 'department-report' department.pk %}">{% include "shared/icon.html" with name="chart" %}<span>Department performance report<small>Compare term results with an optional achievement target.</small></span></a>
+            <a href="{% url 'department-mappings' department.pk %}">{% include "shared/icon.html" with name="map" %}<span>Review program outcome mappings<small>Trace learning outcomes and weights across course offerings.</small></span></a>
+          </nav>
+        </div>
+      {% endfor %}
+    </section>
+    {% if user.is_staff %}
+      <section>
+        <h2 class="section-title">Academic records</h2>
+        <nav class="panel flush links" aria-label="Academic records">
+          <a href="{% url 'admin:academics_academicterm_changelist' %}">{% include "shared/icon.html" with name="calendar" %}Academic terms</a>
+          <a href="{% url 'admin:academics_course_changelist' %}">{% include "shared/icon.html" with name="book" %}Courses</a>
+          <a href="{% url 'admin:academics_courseoffering_changelist' %}">{% include "shared/icon.html" with name="grid" %}Course offerings</a>
+          <a href="{% url 'admin:academics_enrollment_changelist' %}">{% include "shared/icon.html" with name="users" %}Manage enrollments</a>
+          <a href="{% url 'admin:academics_programoutcome_changelist' %}">{% include "shared/icon.html" with name="target" %}Program outcomes</a>
+        </nav>
+      </section>
+    {% endif %}
+  </div>
 {% endblock %}

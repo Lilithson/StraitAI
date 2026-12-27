@@ -1,8 +1,17 @@
+{% load l10n %}
 {% if item.contributions %}
-  {% if not printable %}<details>
-    <summary>Show calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}</summary>
+  {% if not printable %}
+    <details>
+      <summary>Show calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}</summary>
   {% endif %}
-    <div class="breakdown" role="region" tabindex="0" aria-label="Calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}">
+  <div class="calculation-body">
+    {% if not printable %}
+      <p class="muted">
+        {% if program %}Each learning outcome contributes its score multiplied by the link weight. Select an LO to trace its assessments.
+        {% else %}Each grade contributes its score multiplied by the assessment-to-LO weight. Assessment weight applies to the course grade.{% endif %}
+      </p>
+    {% endif %}
+    <div class="breakdown scroll" role="region" tabindex="0" aria-label="Calculation for {% if program %}PO{% else %}LO{% endif %} {{ item.outcome.number }}">
       <table>
         <thead>
           <tr>
@@ -28,17 +37,24 @@
                     {{ part.source.offering.term.name }} · LO {{ part.source.number }}</a>
                   <br>{{ part.source.description }}
                 </th>
-                <td data-label="LO score"><span>{{ part.score|floatformat:6|default:"No data" }}</span></td>
+                <td data-label="LO score">{% include "shared/score.html" with value=part.score exact=True compact=True %}</td>
               {% else %}
                 <th scope="row">{{ part.source.title }}</th>
-                <td data-label="Grade"><span>{{ part.score|floatformat:2|default:"Not entered" }}</span></td>
-                <td data-label="Assessment weight"><span>{{ part.source.weight|floatformat:"-4" }}</span></td>
+                <td data-label="Grade">{% include "shared/score.html" with value=part.score grade=True compact=True %}</td>
+                <td data-label="Assessment weight">{{ part.source.weight|floatformat:"-4" }}</td>
               {% endif %}
               <td data-label="{% if program %}LO-to-PO{% else %}Assessment-to-LO{% endif %} weight">
-                <span>{{ part.weight|floatformat:"-4" }}</span>
+                <span class="weight">{{ part.weight|floatformat:"-4" }}</span>
               </td>
               <td data-label="Score × mapping weight">
-                <span>{% if part.product is None %}Excluded{% else %}{{ part.product|floatformat:6 }}{% endif %}</span>
+                {% if part.product is None %}
+                  <span class="badge pending">Excluded</span>
+                {% else %}
+                  <span class="product">
+                    {{ part.product|floatformat:6 }}
+                    {% if item.numerator %}<progress aria-hidden="true" max="{{ item.numerator|unlocalize }}" value="{{ part.product|unlocalize }}"></progress>{% endif %}
+                  </span>
+                {% endif %}
               </td>
             </tr>
           {% endfor %}
@@ -46,18 +62,21 @@
         <tfoot>
           <tr>
             <th scope="row" colspan="{% if program %}2{% else %}3{% endif %}">Included totals</th>
-            <td data-label="Mapping weights"><span>{{ item.denominator|floatformat:"-4" }}</span></td>
-            <td data-label="Weighted scores"><span>{{ item.numerator|floatformat:6 }}</span></td>
+            <td data-label="Mapping weights">{{ item.denominator|floatformat:"-4" }}</td>
+            <td data-label="Weighted scores">{{ item.numerator|floatformat:6 }}</td>
           </tr>
         </tfoot>
       </table>
     </div>
     {% if item.score is not None %}
-      <p>{{ item.numerator|floatformat:6 }} ÷ {{ item.denominator|floatformat:"-4" }} ≈
-        <strong>{{ item.score|floatformat:1 }}</strong></p>
+      <div class="equation">
+        <span>Weighted sum ÷ included weight</span>
+        <span>{{ item.numerator|floatformat:6 }} ÷ {{ item.denominator|floatformat:"-4" }} ≈
+          {% include "shared/score.html" with value=item.score compact=True %}</span>
+      </div>
     {% else %}
-      <p>No score is available because the included weight is zero.</p>
+      <p class="note">No score is available because the included weight is zero.</p>
     {% endif %}
-    {% if not program and not printable %}<p>Assessment weight applies to the course grade. This calculation uses the assessment-to-LO weight.</p>{% endif %}
+  </div>
   {% if not printable %}</details>{% endif %}
 {% endif %}

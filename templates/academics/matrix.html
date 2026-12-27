@@ -1,0 +1,46 @@
+{% load static %}
+<section class="panel flush matrix-panel" hidden>
+  <div class="table-tools">
+    <h2>{% if assessment %}Mapping weights{% else %}Contribution weights · 1 to 5{% endif %}</h2>
+    <p class="muted">Select a weight to edit it. A dash means no mapping.</p>
+  </div>
+  <div class="scroll" role="region" aria-label="Outcome weight matrix" tabindex="0">
+    <table class="matrix">
+      <thead>
+        <tr>
+          {% if assessment %}
+            <th scope="col">Assessment</th>
+            {% for lo in form.fields.learning_outcome.queryset %}
+              <th scope="col" title="{{ lo.description }}">LO {{ lo.number }}</th>
+            {% endfor %}
+          {% else %}
+            <th scope="col">Learning outcome</th>
+            {% for po in form.fields.program_outcome.queryset %}
+              <th scope="col" title="{{ po.wording }}">PO {{ po.number }}</th>
+            {% endfor %}
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if assessment %}
+          <tr>
+            <th scope="row">{{ assessment.title }}</th>
+            {% for lo in form.fields.learning_outcome.queryset %}
+              <td data-pair="{{ assessment.pk }}-{{ lo.pk }}">—</td>
+            {% endfor %}
+          </tr>
+        {% else %}
+          {% for lo in form.fields.learning_outcome.queryset %}
+            <tr>
+              <th scope="row"><strong>LO {{ lo.number }}</strong> · {{ lo.description }}</th>
+              {% for po in form.fields.program_outcome.queryset %}
+                <td data-pair="{{ lo.pk }}-{{ po.pk }}">—</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<script src="{% static 'straitai/matrix.js' %}" defer></script>

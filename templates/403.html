@@ -1,3 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Access denied | StraitAI{% endblock %}
-{% block content %}<section><h1>Access denied</h1><p>Your account does not have access to this workspace.</p></section>{% endblock %}
+{% block content %}
+  <section class="panel narrow">
+    <div class="symbol">{% include "shared/icon.html" with name="lock" %}</div>
+    <h1>Access denied</h1>
+    <p>Your account does not have access to this workspace.</p>
+    {% if user.is_active and user.is_staff %}
+      {% if user.is_superuser %}<p>Use administration to manage accounts and academic records.</p>{% endif %}
+      <a class="button" href="{% url 'admin:index' %}">Open administration {% include "shared/icon.html" with name="arrow" %}</a>
+    {% elif not user.is_authenticated %}
+      <a class="button" href="{% url 'login' %}">Sign in</a>
+    {% else %}
+      <p class="muted">Check that you’re signed in with the right account or contact your department head.</p>
+    {% endif %}
+  </section>
+{% endblock %}
