@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from academics import views
+from reports.course import course_report
 from reports.department import department_report
 
 urlpatterns = [
@@ -14,6 +15,11 @@ urlpatterns = [
     path("dashboard/student/outcomes/", views.student_outcomes, name="student-outcomes"),
     path("dashboard/student/<int:user_id>/", views.student_profile, name="student-profile"),
     path("dashboard/instructor/", views.instructor_dashboard, name="instructor-dashboard"),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/report/",
+        course_report,
+        name="course-report",
+    ),
     path(
         "dashboard/instructor/offerings/<int:offering_id>/outcomes/",
         views.learning_outcomes,

@@ -11,6 +11,7 @@
         <a href="{% url 'learning-outcomes' offering.pk %}">Learning outcomes</a>
         <a href="{% url 'assessments' offering.pk %}">Assessments</a>
         <a href="{% url 'program-mappings' offering.pk %}">Program outcome mappings</a>
+        <a href="{% url 'course-report' offering.pk %}">Course performance report</a>
       </li>
     {% empty %}
       <li>No assigned courses. Contact your department head about course assignments.</li>
