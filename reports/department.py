@@ -10,6 +10,7 @@ from django.views.decorators.http import require_safe
 from academics.models import AcademicTerm, CourseOffering, Department, ProgramOutcome
 from outcomes.services import learning_score, program_score
 
+from .course import summarize
 from .queries import report_rosters
 
 
@@ -34,7 +35,7 @@ class DepartmentRow:
     courses: list[str]
 
 
-def department_scores(department, term):
+def department_scores(department, term, *, comparisons=None):
     offerings = (
         CourseOffering.objects.filter(course__department=department, term=term)
         .select_related("course")
@@ -48,9 +49,12 @@ def department_scores(department, term):
     links = defaultdict(lambda: defaultdict(list))
     courses = defaultdict(set)
     for offering in offerings:
+        by_program = defaultdict(lambda: defaultdict(list))
         for outcome in offering.learning_outcomes.all():
             for mapping in outcome.program_mappings.all():
                 courses[mapping.program_outcome_id].add(offering.course.code)
+                if comparisons is not None:
+                    by_program[mapping.program_outcome_id]
         for student_id, grades in rosters[offering.pk].items():
             students.add(student_id)
             for outcome in offering.learning_outcomes.all():
@@ -59,6 +63,12 @@ def department_scores(department, term):
                     links[mapping.program_outcome_id][student_id].append(
                         (result, mapping.weight)
                     )
+
+                    if comparisons is not None:
+                        by_program[mapping.program_outcome_id][student_id].append((result, mapping.weight))
+        if comparisons is not None:
+            for key, group in by_program.items():
+                comparisons[key].append((offering.course.code, group, len(rosters[offering.pk])))
 
     rows = []
     for outcome in department.program_outcomes.all():
@@ -95,7 +105,18 @@ def department_report(request, department_id):
 
     selection = filters.cleaned_data if filters.is_bound else {"term": latest, "target": None}
     term = selection["term"]
-    student_count, rows = department_scores(department, term)
+    comparisons = defaultdict(list) if request.GET.get("compare") == "1" else None
+    student_count, rows = department_scores(department, term, comparisons=comparisons)
+    if comparisons is not None:
+        course_rows = []
+        for row in rows:
+            for code, group, count in comparisons[row.outcome.pk]:
+                results = [program_score(row.outcome, entries) for entries in group.values()]
+                course_rows.append(summarize(
+                    f"PO {row.outcome.number} · {code}", (r.score for r in results),
+                    count, sum(r.partial for r in results),
+                ))
+        context["course_rows"] = course_rows
     averages = [row.average for row in rows if row.average is not None]
     context.update(
         term=term,

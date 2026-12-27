@@ -102,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const panel = node("div","visual controls");
     source.after(panel);
     let mode;
+    const metric = document.querySelector("#metric");
     const status = node("span","fine");
     status.setAttribute("role","status");
     const expand = action("Expand",()=>panel.requestFullscreen().catch(()=>{status.textContent="Fullscreen unavailable.";}));
@@ -124,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const radar = mode==="Radar", weights = mode==="Weights";
       const missing = items.filter(d=>d.value===null);
       const plotted = radar ? items.filter(d=>d.value!==null) : items;
-      panel.append(node("h3",null,title));
+      panel.append(node("h3",null,source.dataset.title));
       if (!items.length) { panel.append(node("p","muted","No matching records."));return; }
       let legend = "Scores out of 100. Missing scores have no bar.";
       if (mode==="Heatmap") legend="0–100 · Stronger shading indicates a higher score. Missing scores are unshaded.";
@@ -222,6 +223,28 @@ document.addEventListener("DOMContentLoaded", () => {
         select(choices[0]);
       }),status);
       source.addEventListener("filtered",render);
+      if (metric) {
+        const update = () => {
+          source.dataset.title = metric.selectedOptions[0].text;
+          document.querySelector("#metric-description").textContent = source.dataset.title;
+          for (const entry of data) {
+            const values = [...entry.row.querySelectorAll(".metric-value")];
+            values.forEach((value,i)=>value.hidden=i!==metric.selectedIndex);
+            const cell = values[metric.selectedIndex];
+            const badge = cell.querySelector("[data-band]");
+            entry.value = badge.dataset.value === undefined ? null : Number(badge.dataset.value);
+            entry.band = badge.dataset.band;
+            entry.text = badge.textContent.trim();
+            const state = entry.value===null ? "Missing" : cell.dataset.partial==="yes" ? "Partial" : "Complete";
+            entry.row.querySelector(".coverage-state").textContent = state;
+            if (state==="Partial") entry.text += " · Partial";
+          }
+          if (sort.selectedIndex>1) sort.dispatchEvent(new Event("change"));
+          metric.dispatchEvent(new Event("metric-ready"));
+        };
+        metric.addEventListener("change",update);
+        window.addEventListener("pageshow",update);
+      }
     }
     bar.append(expand);
     document.addEventListener("fullscreenchange",()=>{if(!panel.hidden) render();});

@@ -25,6 +25,7 @@
     <section class="panel flush register">
       <div class="table-tools">
         <h2>Students <span class="count">{{ roster|length }}</span></h2>
+        <a class="inline" href="{% url 'course-comparison' offering.pk %}">Compare course outcomes</a>
         <div class="row-tools" hidden>
           <div class="input-icon">
             {% include "shared/icon.html" with name="search" %}

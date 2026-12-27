@@ -1,0 +1,72 @@
+{% extends "workspace/instructor.html" %}
+{% load static %}
+{% block title %}Course insights | StraitAI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Academic data health</h1>
+  <a class="button" href="{% url 'course-comparison' offering.pk %}">Compare students</a>
+</div>
+<section class="panel">
+  <div class="heading">
+    <h2>Mapping coverage</h2>
+    <span class="badge {% if invalid %}error{% else %}success{% endif %}">{{ invalid }} integrity issue{{ invalid|pluralize }}</span>
+  </div>
+  <p class="muted">{{ enrolled }} enrolled · {{ graph.edges|length }} links · Assessment weight total {{ weight_total|floatformat:"-4" }} (relative units)</p>
+  <div class="coverage">
+    {% for c in coverage %}
+      <div>
+        <strong>{{ c.label }}</strong>
+        {% if c.total %}
+          <p>{{ c.mapped }} of {{ c.total }} · {{ c.percent|floatformat:1 }}%</p>
+          <progress aria-label="{{ c.label }}" value="{{ c.mapped }}" max="{{ c.total }}"></progress>
+          <small>{{ c.remaining }} {% if forloop.last %}not entered{% else %}without a link{% endif %}</small>
+        {% else %}<p class="muted">No applicable records</p>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <p class="fine">Coverage counts distinct endpoints in this offering. Open grades and unused outcomes indicate incomplete coverage. Integrity checks cover scope, weight and score ranges. Database constraints enforce unique grades and mapping pairs.</p>
+  {% if invalid %}<p class="alert error">Review inconsistent records with your department administrator. No records have been changed.</p>{% endif %}
+</section>
+<section id="flow" class="panel">
+  <div class="heading"><h2>Outcome flow</h2><button type="button" class="secondary" id="reset-flow" hidden>Show all links</button></div>
+  <p class="muted">Select a node to trace its inputs and destinations. Each link carries its own mapping weight.</p>
+  <div class="flow-grid">
+    <section>
+      <h3>Assessments</h3>
+      {% for exam in graph.assessments %}
+        <div class="node">
+          <button type="button" class="secondary" data-node="a{{ exam.pk }}">{{ exam.title }}</button>
+          <small>Weight {{ exam.weight|floatformat:"-4" }} · {{ exam.missing }} not entered{% if not exam.mapped %} · Unmapped{% endif %}</small>
+          <a href="{% url 'assessment-mappings' offering.pk exam.pk %}">Mappings</a> · <a href="{% url 'assessment-grades' offering.pk exam.pk %}">Grades</a>
+        </div>
+      {% empty %}<a href="{% url 'assessments' offering.pk %}">Add assessments</a>{% endfor %}
+    </section>
+    <section>
+      <h3>Learning outcomes</h3>
+      {% for lo in graph.learning %}
+        <div class="node">
+          <button type="button" class="secondary" data-node="l{{ lo.pk }}" title="{{ lo.description }}">LO {{ lo.number }} · {{ lo.description }}</button>
+          <small>{% if not lo.has_inputs %}No assessment link · {% endif %}{% if lo.mapped %}Linked to PO{% else %}No PO link{% endif %}</small>
+          <a href="{% url 'learning-outcome-edit' offering.pk lo.pk %}#editor">Review LO</a>
+        </div>
+      {% empty %}<a href="{% url 'learning-outcomes' offering.pk %}">Add learning outcomes</a>{% endfor %}
+    </section>
+    <section>
+      <h3>Program outcomes</h3>
+      <div class="po-nodes">
+        {% for po in graph.program %}
+          <button type="button" class="secondary" data-node="p{{ po.pk }}" title="{{ po.wording }}">PO {{ po.number }}<small>{% if po.has_inputs %}Mapped{% else %}Unmapped{% endif %}</small></button>
+        {% empty %}<p>No program outcomes configured.</p>{% endfor %}
+      </div>
+      <a href="{% url 'program-mappings' offering.pk %}">Review PO mappings</a>
+    </section>
+  </div>
+  <p id="flow-detail" class="note" aria-live="polite">All course links</p>
+  <ul class="edges">
+    {% for start,end,left,right,weight in graph.edges %}
+      <li data-from="{{ start }}" data-to="{{ end }}"><strong>{{ left }}</strong> → {{ right }} <span class="weight">× {{ weight|floatformat:"-4" }}</span></li>
+    {% empty %}<li>No mappings yet.</li>{% endfor %}
+  </ul>
+</section>
+<script defer src="{% static 'straitai/flow.js' %}"></script>
+{% endblock %}

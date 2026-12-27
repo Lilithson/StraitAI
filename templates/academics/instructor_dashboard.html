@@ -18,6 +18,7 @@
           <a href="{% url 'assessments' offering.pk %}">{% include "shared/icon.html" with name="report" %}Assessments and gradebook</a>
           <a href="{% url 'program-mappings' offering.pk %}">{% include "shared/icon.html" with name="map" %}Program outcome mappings</a>
           <a href="{% url 'course-report' offering.pk %}">{% include "shared/icon.html" with name="chart" %}Course performance report</a>
+          <a href="{% url 'course-insights' offering.pk %}">{% include "shared/icon.html" with name="chart" %}Data health and outcome flow</a>
         </nav>
       </section>
     {% empty %}
