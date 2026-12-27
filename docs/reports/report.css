@@ -45,5 +45,6 @@ code { font: 10pt Consolas, monospace; }
   h2 { margin: 13pt 0 6pt; }
   p { margin: 5pt 0 7pt; }
   pre { line-height: 1.12; }
+  pre.workflow { font-size: 9.5pt; line-height: 1.08; }
   article > h2:first-child { margin-top: 0; }
 }

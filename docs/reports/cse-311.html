@@ -31,13 +31,13 @@
       <tbody><tr><td>Sprint 1</td><td>1–7</td><td>7</td><td>34</td></tr>
       <tr><td>Sprint 2</td><td>8–14</td><td>7</td><td>44</td></tr>
       <tr><td>Sprint 3</td><td>15–21</td><td>5</td><td>32</td></tr>
-      <tr><td>Sprint 4 to date</td><td>22–28</td><td>3</td><td>13</td></tr></tbody>
+      <tr><td>Sprint 4</td><td>22–28</td><td>4</td><td>21</td></tr></tbody>
     </table>
-    <p>Three sprint backlogs are complete. Their mean is 110 ÷ 3 = 36.7 provisional points per backlog. The merges occurred on 26–27 December, after the first three baseline periods. The team needs dated sprint records and agreed estimates to establish weekly velocity.</p>
+    <p>Four sprint backlogs are complete. Their mean is 131 ÷ 4 = 32.75 provisional points per backlog. The merges occurred on 26–27 December, after the first three baseline periods. The team needs dated sprint records and agreed estimates to establish weekly velocity.</p>
   </article>
   <article>
     <h2>3. GitHub Activity</h2>
-    <p>The charts cover the history reachable from <a href="https://github.com/Lilithson/StraitAI/commit/a951a5a">develop at a951a5a</a> on 27 December 2026. GitHub's statistics endpoints returned no chart data during collection. We reconstructed the plots from the published Git history and counted non-merge commits by author.</p>
+    <p>The charts cover the history reachable from <a href="https://github.com/Lilithson/StraitAI/commit/17c9f91">develop at 17c9f91</a> on 27 December 2026. GitHub's statistics endpoints returned no chart data during collection. We reconstructed the plots from the published Git history and counted non-merge commits by author.</p>
     <figure>
       <figcaption>Individual contributions · authored commits by date</figcaption>
       <table>
@@ -46,40 +46,40 @@
           <tr><th>Faruk Emre Afşar</th><td>3</td><td>3</td><td>6</td><td><div class="bar" style="--length:75%"></div></td></tr>
           <tr><th>İpek Ertürk</th><td>1</td><td>4</td><td>5</td><td><div class="bar" style="--length:62.5%"></div></td></tr>
           <tr><th>Begüm Uzuner</th><td>4</td><td>4</td><td>8</td><td><div class="bar" style="--length:100%"></div></td></tr>
-          <tr><th>Berkay Bıyık</th><td>0</td><td>2</td><td>2</td><td><div class="bar" style="--length:25%"></div></td></tr>
+          <tr><th>Berkay Bıyık</th><td>0</td><td>3</td><td>3</td><td><div class="bar" style="--length:37.5%"></div></td></tr>
         </tbody>
       </table>
     </figure>
-    <p>The four members authored 21 commits. Three earlier commits retain the StraitAI Repository Setup identity. The 22 merge commits are tracked separately. Review, testing and coordination also contribute to the project. Commit counts measure publication activity.</p>
+    <p>The four members authored 22 commits. Three earlier commits retain the StraitAI Repository Setup identity. The 23 merge commits are tracked separately. Review, testing and coordination also contribute to the project. Commit counts measure publication activity.</p>
     <figure>
       <figcaption>Repository code frequency · lines changed by author date</figcaption>
       <div class="chart">
-        <span>26 Dec · additions</span><div class="bar" style="--length:65.42%"></div><strong>+2,743</strong>
-        <span>26 Dec · deletions</span><div class="bar removed" style="--length:.5%"></div><strong>−21</strong>
-        <span>27 Dec · additions</span><div class="bar" style="--length:100%"></div><strong>+4,193</strong>
-        <span>27 Dec · deletions</span><div class="bar removed" style="--length:3.6%"></div><strong>−151</strong>
+        <span>26 Dec · additions</span><div class="bar" style="--length:63.81%"></div><strong>+2,743</strong>
+        <span>26 Dec · deletions</span><div class="bar removed" style="--length:.49%"></div><strong>−21</strong>
+        <span>27 Dec · additions</span><div class="bar" style="--length:100%"></div><strong>+4,299</strong>
+        <span>27 Dec · deletions</span><div class="bar removed" style="--length:4.42%"></div><strong>−190</strong>
       </div>
     </figure>
-    <p class="note">The initial 15 December commit contained no counted text changes. The two active days total 6,936 added and 172 deleted lines across tracked text files, including tests and documentation. Binary file counts are excluded.</p>
-    <pre>git shortlog -sn --no-merges a951a5a
-git log --no-merges --format="%as %an" --numstat a951a5a</pre>
+    <p class="note">The initial 15 December commit contained no counted text changes. The two active days total 7,042 added and 211 deleted lines across tracked text files, including tests and documentation. Binary file counts are excluded.</p>
+    <pre>git shortlog -sn --no-merges 17c9f91
+git log --no-merges --format="%as %an" --numstat 17c9f91</pre>
     <h2>4. Branching Model</h2>
     <p>We use a Gitflow-based workflow. A developer branches from <code>develop</code> for one issue. The PR returns to <code>develop</code> after a second student's review and PostgreSQL checks. A student performs the merge. We then verify the integration run, close the issue and update the board.</p>
     <figure>
-      <figcaption>Example · role acceptance</figcaption>
+      <figcaption>Example · verified release</figcaption>
       <div class="diagram">
-        <div class="box">develop<br>49a39c0</div><span class="arrow">→</span>
-        <div class="box">TECH-06 feature<br>7d7abe6</div><span class="arrow">→</span>
-        <div class="box">PR #46<br>Faruk approved</div><span class="arrow">→</span>
-        <div class="box">develop<br>a951a5a</div>
+        <div class="box">develop<br>a951a5a</div><span class="arrow">→</span>
+        <div class="box">US-17 feature<br>a8bb08c</div><span class="arrow">→</span>
+        <div class="box">PR #47<br>İpek approved</div><span class="arrow">→</span>
+        <div class="box">develop<br>17c9f91</div>
       </div>
     </figure>
-    <p>Faruk merged <a href="https://github.com/Lilithson/StraitAI/pull/46">PR #46</a> after approving Begüm’s exact revision. The protected stable branch is <code>master</code>. The release plan calls for <code>release/v1.0.0</code> and a version tag after final acceptance. The release remains pending.</p>
+    <p>Berkay merged <a href="https://github.com/Lilithson/StraitAI/pull/47">PR #47</a> after İpek, Faruk and Begüm approved the exact head. The team branched <code>release/v1.0.0</code> from the verified increment. A reviewed merge to <code>master</code> and the version tag follow stabilization.</p>
   </article>
   <article>
     <h2>5. CI &amp; CD</h2>
-    <p>GitHub Actions runs a PostgreSQL 16 service for every push and pull request. The Ubuntu runner installs Python 3.12 dependencies, checks Django, detects migration drift, migrates a fresh database and runs the suite. The workflow below is from <a href="https://github.com/Lilithson/StraitAI/blob/a951a5a/.github/workflows/ci.yml">.github/workflows/ci.yml</a>. Its configuration values belong to the disposable CI database.</p>
-    <pre>name: CI
+    <p>GitHub Actions runs a PostgreSQL 16 service for every push and pull request. The Ubuntu runner installs Python 3.12 dependencies, checks Django, detects migration drift, migrates a fresh database and runs the suite. The workflow below is from <a href="https://github.com/Lilithson/StraitAI/blob/17c9f91/.github/workflows/ci.yml">.github/workflows/ci.yml</a>. Its configuration values belong to the disposable CI database.</p>
+    <pre class="workflow">name: CI
 
 on:
   push:
@@ -127,13 +127,24 @@ jobs:
           python manage.py makemigrations --check --dry-run
           python manage.py migrate --noinput
       - name: Run tests
-        run: python manage.py test</pre>
-    <h3>Verified runs</h3>
-    <p>The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52118077853">push</a> and <a href="https://github.com/Lilithson/StraitAI/actions/runs/52118088641">PR</a> checks passed on 7d7abe6. The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52118636598">integration run</a> passed on a951a5a. The local PostgreSQL 16.16 suite passed 145 tests. All 22 observed integration runs through this revision succeeded.</p>
+        run: python manage.py test
+      - name: Package tested source
+        run: |
+          git archive --format=zip --prefix=StraitAI/ --output=StraitAI.zip HEAD
+          sha256sum StraitAI.zip &gt; StraitAI.zip.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: StraitAI-${{ github.sha }}
+          path: |
+            StraitAI.zip
+            StraitAI.zip.sha256
+          if-no-files-found: error</pre>
   </article>
   <article>
+    <h3>Verified runs</h3>
+    <p>The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52120175345">push check</a> passed on a8bb08c. The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52120209262">PR check</a> passed on the temporary merge 2bd4b81. The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52120655243">integration run</a> passed on 17c9f91. The local PostgreSQL 16.16 suite passed 145 tests. All 23 observed integration runs through this revision succeeded.</p>
     <h3>Delivery and deployment</h3>
-    <p>The #21 candidate adds a source ZIP and SHA-256 checksum after the tests. The team verifies the package from the approved integration run before publishing a release.</p>
+    <p>After the tests, CI archives the checked-out source and uploads the ZIP with a SHA-256 checksum. We verified all 106 files against the integration commit, installed the package in a fresh environment and repeated the full test suite and browser rehearsal.</p>
     <h2>6. Getting Real</h2>
     <h3><a href="https://basecamp.com/gettingreal/02.1-build-less">Build Less</a></h3>
     <p>We focused on the grade-to-outcome path. A department head can review the mapping, an instructor can enter a grade, and a student can inspect the result. The printable report uses the browser's print dialog and the same calculations as the dashboard. This keeps a second document-generation service out of the application.</p>
@@ -143,7 +154,7 @@ jobs:
     <p>The team delivered the database and access foundation first, then connected the instructor's grade entry to a student profile. The synthetic dataset made the result repeatable. A midterm of 90 and project of 80 give LO scores of 86.0 and 82.9. PO 1 displays 85.0. The next increment made the weights visible and printable.</p>
     <h3>Feedback from a working increment</h3>
     <p>The first CSV preview accepted scores outside the permitted range. Tests caught −1 and 101. Reusing the model's validators corrected the preview, and a rollback test verified that a failed update also undoes an earlier insert. A mobile check found that the outcome table broke numbers across lines. Labeled rows kept each value readable at 390 pixels.</p>
-    <p class="note">Evidence snapshot · 27 December 2026. The project board and repository identify the accepted revision. Before submission, refresh the activity figures and release record, and confirm the team’s sprint estimates and actual meeting evidence.</p>
+    <p class="note">Evidence snapshot · 27 December 2026. Before submission, confirm the team’s sprint estimates and meeting records, and add the stable release tag and package evidence.</p>
   </article>
 </main>
 </html>

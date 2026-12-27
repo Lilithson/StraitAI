@@ -79,11 +79,11 @@
     <p>A document per student would make one profile convenient to read, but a shared mapping change would require updating many copies. The current model uses joins and calculates the result at read time. The dashboard is a student-shaped projection of the normalized records.</p>
     <h3>Analytical alternatives</h3>
     <p>A star schema could put grade events in a fact table with student, course, term and assessment dimensions. A snowflake could separate course from department and term. Both would need a policy for mapping changes and historical snapshots. For this pilot, the same PostgreSQL instance supports transactional writes and analytical reads. The report queries fetch a scoped roster and grades together, then compute the weighted aggregates in Python.</p>
-    <p class="note">Implementation evidence · <a href="https://github.com/Lilithson/StraitAI/blob/a951a5a/academics/models.py">academic models</a> and <a href="https://github.com/Lilithson/StraitAI/tree/a951a5a/academics/migrations">migrations</a>. Design context · Designing Data-Intensive Applications, printed pp. 27–43 and 90–103.</p>
+    <p class="note">Implementation evidence · <a href="https://github.com/Lilithson/StraitAI/blob/17c9f91/academics/models.py">academic models</a> and <a href="https://github.com/Lilithson/StraitAI/tree/17c9f91/academics/migrations">migrations</a>. Design context · Designing Data-Intensive Applications, printed pp. 27–43 and 90–103.</p>
   </article>
   <article>
     <h2>Data Model · measured table sizes</h2>
-    <p>Snapshot taken on 27 December 2026 at <code>a951a5a</code> on PostgreSQL 16.16 after fresh migrations and <code>seed_demo</code>, before sign-in. The 23 public tables include Django's authentication and session records. These measurements describe the synthetic rehearsal database. The release candidate uses the same schema.</p>
+    <p>Snapshot taken on 27 December 2026 at <code>17c9f91</code> on PostgreSQL 16.16 after fresh migrations and <code>seed_demo</code>, before sign-in. The 23 public tables include Django's authentication and session records. These measurements describe the synthetic rehearsal database. The release candidate uses the same schema.</p>
     <table class="sizes">
       <thead><tr><th>Table</th><th>Columns</th><th>Rows</th><th>Heap bytes</th><th>Index bytes</th><th>Total bytes</th></tr></thead>
       <tbody>
@@ -130,7 +130,7 @@ FROM academics_grade;</pre>
         <span>Department · revised</span><div class="bar" style="--length:38.24%"></div><strong>399.67 ms</strong>
       </div>
     </figure>
-    <p>Each sample used 20 warm requests, 10,000 enrollments and 27,000 grades. Both reports moved from 14 to 13 queries. Removing the default enrollment ordering eliminated a sort, and selecting only identifiers and scores reduced Python object creation. The department p95 fell from 1,092.59 to 426.15 ms. These are single-client measurements. The <a href="https://github.com/Lilithson/StraitAI/blob/a951a5a/docs/testing/reporting-efficiency.md">benchmark record</a> includes the plans and sample limits.</p>
+    <p>Each sample used 20 warm requests, 10,000 enrollments and 27,000 grades. Both reports moved from 14 to 13 queries. Removing the default enrollment ordering eliminated a sort, and selecting only identifiers and scores reduced Python object creation. The department p95 fell from 1,092.59 to 426.15 ms. These are single-client measurements. The <a href="https://github.com/Lilithson/StraitAI/blob/17c9f91/docs/testing/reporting-efficiency.md">benchmark record</a> includes the plans and sample limits.</p>
     <p>A materialized view or cube could reduce repeated calculations but would require a refresh policy after grade and mapping edits. Partitioning by term would help only if queries regularly prune other terms. Replicas could improve read capacity or availability, with possible lag. The pilot uses one instance. Its backup drill restored a custom-format dump into a second database and reproduced all demo scores. Recovery from host loss would require an off-host copy.</p>
     <h2>5. Consistency</h2>
     <p>PostgreSQL reported <code>read committed</code>. Each statement reads committed data as of its start. Multiple report queries can therefore see edits made between statements. For writes, Django's <code>transaction.atomic()</code> groups the changes. The instructor's grade entry and CSV confirmation lock the offering and relevant enrollment rows. The import rechecks the preview's previous scores before applying the batch.</p>
@@ -144,14 +144,14 @@ FROM academics_grade;</pre>
       <thead><tr><th>Member</th><th>Responsibility and evidence</th></tr></thead>
       <tbody>
         <tr><th>Faruk Emre Afşar</th><td>Academic terms and outcome catalog (#3), course offerings (#4), synthetic integrity checks (#23), department report (#16) and measured report queries (#18).</td></tr>
-        <tr><th>İpek Ertürk</th><td>Role journeys (#22), student dashboard (#12), calculation breakdown (#14) and printable student report (#17).</td></tr>
+        <tr><th>İpek Ertürk</th><td>Role journeys (#22), student dashboard (#12), calculation breakdown (#14), printable student report (#17) and academic delivery (#19).</td></tr>
         <tr><th>Begüm Uzuner</th><td>Enrollment (#5), role access (#6), instructor outcomes and mappings (#7–9), grade entry (#10), course reporting (#15) and role acceptance (#20).</td></tr>
-        <tr><th>Berkay Bıyık</th><td>Decimal calculations (#11), CSV import (#13), consistency tests and release verification responsibilities.</td></tr>
+        <tr><th>Berkay Bıyık</th><td>Decimal calculations (#11), CSV import (#13), consistency tests and release verification (#21).</td></tr>
       </tbody>
     </table>
     <h3>How the components came together</h3>
     <p>Begüm's grade-entry path stores one score per enrollment and assessment. Berkay's calculation service consumes those scores and the mappings. İpek's breakdown exposes the same numerator and denominator that the service uses. Faruk's department report averages the resulting student scores. The synthetic fixture links these components to the same worked example.</p>
-    <p>Faruk approved and merged Begüm’s role acceptance <a href="https://github.com/Lilithson/StraitAI/pull/46">PR #46</a>. The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52118636598">integration run</a> passed on a951a5a. The diagrams and measurements cover the integrated application.</p>
+    <p>İpek, Faruk and Begüm approved Berkay’s <a href="https://github.com/Lilithson/StraitAI/pull/47">PR #47</a>. Berkay merged it into <code>develop</code>. The <a href="https://github.com/Lilithson/StraitAI/actions/runs/52120655243">integration run</a> passed on 17c9f91. We repeated the measurements from its downloaded package.</p>
     <h3>Rehearsal evidence</h3>
     <p>On 27 December the automated browser rehearsal signed in as the department head, instructor and two students. It rejected an invalid CSV, imported a valid batch and changed a grade from 70 to 75. Elif's outcome calculation remained 85.0. The second student saw 75 and the CSE321 quiz score of 72. A request for Elif's report returned HTTP 404 for the second student.</p>
     <p class="note">Before printing, confirm the release revision, contributions and oral rehearsal.</p>
