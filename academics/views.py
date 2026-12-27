@@ -93,7 +93,7 @@ def student_outcomes(request):
     if not request.user.groups.filter(name="Student").exists():
         return render(request, "403.html", status=403)
     student = get_object_or_404(StudentProfile.objects.select_related("department"), user=request.user)
-    learning_scores, program_scores = student_scores(student)
+    learning_scores, program_scores = student_scores(student, include_breakdown=True)
     return render(
         request,
         "academics/student_outcomes.html",
