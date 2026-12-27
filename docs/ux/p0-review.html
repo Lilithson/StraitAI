@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StraitAI · P0 evidence</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;color:#172033;background:#f8fafc;margin:0}
+header{border-bottom:1px solid #dce2ec;background:white}
+main,header div{width:min(94%,1320px);margin:auto}
+header div,nav,.modes{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+header div{padding:.9rem 0}
+header strong{font-size:1.5rem;letter-spacing:-.05em}
+b{color:#4338ca}
+small{margin-left:auto;color:#55647b}
+h1,h2{line-height:1.25;letter-spacing:-.035em}
+h1{font-size:1.7rem}
+nav{padding-bottom:1rem;border-bottom:1px solid #dce2ec}
+select,button{font:600 .9rem system-ui;border:1px solid #b8c3d7;color:#35435a;border-radius:.55rem;background:white;padding:.66rem 1rem;max-width:100%;cursor:pointer}
+select{width:23rem}
+button:hover,button[aria-pressed=true]{background:#4338ca;color:white}
+#zoom{margin-left:auto}
+:focus-visible{outline:3px solid #4338ca;outline-offset:3px}
+h2{font-size:1.35rem;margin-bottom:0}
+p{color:#495974;max-width:102ch;margin:.45rem 0 1rem}
+section div{overflow:auto;background:white;width:fit-content;max-width:100%;border-radius:.8rem;border:1px solid #dce2ec;margin:0 auto 2rem}
+img{max-width:100%;display:block}
+.full img{max-width:none}
+footer{font-size:.87rem;margin:1.25rem 0;color:#55647b}
+@media(max-width:630px){select{width:100%}small{margin-left:0}header div{gap:.35rem 1rem}h1{font-size:1.4rem}}
+</style>
+</head>
+<body><header><div><strong>Strait<b>AI</b></strong>Engineering review<small>28 December 2026 · Synthetic records</small></div></header>
+<main><h1>Academic experience and PostgreSQL evidence</h1>
+<nav aria-label="Review controls"><select aria-label="View"><option value="student">01 · Student analytics</option><option value="outcome-comparison">02 · Instructor comparison</option><option value="courses">03 · Department comparison</option><option value="dark">04 · Dark theme</option><option value="cards">05 · Alternate records</option><option value="matrix">06 · Mapping heatmap</option><option value="explanation">07 · Score explorer</option><option value="flow">08 · Outcome flow</option><option value="health">09 · Data health and coverage</option><option value="history">10 · Grade history</option><option value="export">11 · Filtered report export</option><option value="timeline">12 · Grade activity</option><option value="alerts">13 · Instructor alerts</option><option value="phone">14 · Mobile student workspace</option><option value="reads">15 · Measured reads</option><option value="refresh">16 · Measured refresh</option></select>
+<button id="prev" aria-label="Previous view">←</button><button id="next" aria-label="Next view">→</button>
+<button id="zoom" aria-pressed="false">Full size</button></nav>
+<article aria-live="polite"><section id="student"><h2>Student analytics</h2><p>The chart uses the listed relative assessment weights. The radar has one axis per scored outcome. PO 11 is unavailable and is excluded from the polygon.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/student.png" alt="Student analytics"></div></section><section id="outcome-comparison" hidden><h2>Instructor comparison</h2><p>The instructor selected six enrolled students and switched to PO 1. The scores use only the learning outcomes in this course offering.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/outcome-comparison.png" alt="Instructor comparison"></div></section><section id="courses" hidden><h2>Department comparison</h2><p>The department head can compare mapped program outcomes by course for the selected term. No student names or numbers are sent to this view.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/courses.png" alt="Department comparison"></div></section><section id="dark" hidden><h2>Dark theme</h2><p>The theme uses the same color tokens for score badges, charts and controls. System mode follows the operating system.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/dark.png" alt="Dark theme"></div></section><section id="cards" hidden><h2>Alternate records</h2><p>Cards preserve student numbers, numeric scores and grade-entry links. The roster selection exists only on this page.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/cards.png" alt="Alternate records"></div></section><section id="matrix" hidden><h2>Mapping heatmap</h2><p>The intensity reflects weight relative to the largest displayed link. A dash identifies an unmapped relationship. Each weight opens its existing editor.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/matrix.png" alt="Mapping heatmap"></div></section><section id="explanation" hidden><h2>Score explorer</h2><p>Selecting PO 1 opens its supplied weighted sum, included denominator and contributing learning outcomes. A missing input can make the result partial.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/explanation.png" alt="Score explorer"></div></section><section id="flow" hidden><h2>Outcome flow</h2><p>Selecting LO 1 highlights only its own upstream and downstream relationships. The summary lists the actual link weights.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/flow.png" alt="Outcome flow"></div></section><section id="health" hidden><h2>Data health and coverage</h2><p>The five denominators distinguish missing links from unentered grades. The page leaves the data unchanged.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/health.png" alt="Data health and coverage"></div></section><section id="history" hidden><h2>Grade history</h2><p>These three recorded events show a confirmed CSV creation followed by manual saves to zero and then 75. No past history was generated.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/history.png" alt="Grade history"></div></section><section id="export" hidden><h2>Filtered report export</h2><p>Only outcomes were requested. Download CSV preserves that selection. Print report opens the browser’s print dialog for PDF output.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/export.png" alt="Filtered report export"></div></section><section id="timeline" hidden><h2>Grade activity</h2><p>The read-only assessment feed lists real changes from the synthetic browser run. Student numbers open individual history.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/timeline.png" alt="Grade activity"></div></section><section id="alerts" hidden><h2>Instructor alerts</h2><p>Check course alerts runs diagnostics for the selected offering. The dashboard links directly to authorized review pages.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/alerts.png" alt="Instructor alerts"></div></section><section id="phone" hidden><h2>Mobile student workspace</h2><p>At 390 CSS pixels the score cards stack while the term filter, theme and recorded values stay available.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="p0/phone.png" alt="Mobile student workspace"></div></section><section id="reads" hidden><h2>Measured reads</h2><p>The two queries return identical assessment aggregates for one offering. These warm medians exclude the rest of the HTTP request.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="../database/evidence/reads.svg" alt="Measured reads"></div></section><section id="refresh" hidden><h2>Measured refresh</h2><p>Refreshing reads every offering. The snapshot uses 24,576 bytes for 30 aggregate rows in each test. The application continues to serve live reports.</p><div tabindex="0" role="region" aria-label="Scrollable evidence"><img src="../database/evidence/refresh.svg" alt="Measured refresh"></div></section></article>
+<footer>14 browser captures and 2 measured charts · Local verification only</footer></main>
+<script>
+const picker=document.querySelector("select"), screens=[...document.querySelectorAll("section")];
+function show(i){
+ picker.selectedIndex=(i+screens.length)%screens.length;
+ screens.forEach((s,k)=>s.hidden=k!==picker.selectedIndex);
+}
+picker.onchange=()=>show(picker.selectedIndex);
+document.querySelector("#prev").onclick=()=>show(picker.selectedIndex-1);
+document.querySelector("#next").onclick=()=>show(picker.selectedIndex+1);
+document.querySelector("#zoom").onclick=function(){
+ this.setAttribute("aria-pressed",document.body.classList.toggle("full"));
+};
+show(Math.max(0,screens.findIndex(s=>s.id===location.hash.slice(1))));
+</script>
+</body></html>
