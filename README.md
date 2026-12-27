@@ -50,6 +50,10 @@ For report query counts, PostgreSQL plans and a reproducible synthetic workload,
 
 GitHub Actions runs these checks against PostgreSQL on pushes and pull requests. Workflow results must be verified in GitHub after publishing.
 
+## Academic delivery
+
+The [evidence checklist](docs/reports/evidence-checklist.md) links both course report layouts, presentation guides, individual study guides and the browser rehearsal. The current evidence snapshot covers `develop` at `56c59d9`.
+
 ## Synthetic demo
 
 Use a dedicated local PostgreSQL database. After migrations, run:
