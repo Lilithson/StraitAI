@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from academics import views
+from grade_import.views import grade_import
 from reports.course import course_report
 from reports.department import department_report
 
@@ -44,6 +45,11 @@ urlpatterns = [
         "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/",
         views.assessment_grades,
         name="assessment-grades",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/import/",
+        grade_import,
+        name="grade-import",
     ),
     path(
         "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/<int:enrollment_id>/",

@@ -5,6 +5,7 @@
   <a href="{% url 'assessments' offering.pk %}">Assessments</a>
   <h1>{{ offering.course.code }} · {{ offering.term.name }} · {{ assessment.title }}</h1>
   <h2>Grades</h2>
+  <a href="{% url 'grade-import' offering.pk assessment.pk %}">Import grades from CSV</a>
   <ul>
     {% for enrollment in roster %}
       <li>
