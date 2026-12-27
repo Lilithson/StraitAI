@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const original = mode === choices[0];
       const visible = data.filter(d=>!d.row.hidden);
       const selected = visible.filter(d=>d.check?.checked);
-      const items = selected.length ? selected : visible;
+      const items = data.some(d=>d.check?.checked) ? selected : visible;
       if (roster) status.textContent = selected.length + " selected · " + visible.length + " visible";
       source.classList.toggle("visual-source", !original);
       panel.hidden = original;
@@ -225,8 +225,9 @@ document.addEventListener("DOMContentLoaded", () => {
       source.addEventListener("filtered",render);
       if (metric) {
         const update = () => {
-          source.dataset.title = metric.selectedOptions[0].text;
-          document.querySelector("#metric-description").textContent = source.dataset.title;
+          const description = metric.selectedOptions[0].text;
+          source.dataset.title = description.split(" · ")[0] + " scores";
+          document.querySelector("#metric-description").textContent = description;
           for (const entry of data) {
             const values = [...entry.row.querySelectorAll(".metric-value")];
             values.forEach((value,i)=>value.hidden=i!==metric.selectedIndex);

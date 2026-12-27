@@ -83,7 +83,11 @@ class Command(BaseCommand):
 
         with CaptureQueriesContext(connection) as captured:
             request()
+        # Later test-client requests clear Django's query log.
+        query_count = len(captured)
+        if not query_count:
+            raise CommandError("Course request query count unavailable")
         result["live_request"] = sample(request, repeats)
-        result["live_request"]["queries"] = len(captured)
+        result["live_request"]["queries"] = query_count
         self.stdout.write(json.dumps(result, indent=2))
         transaction.set_rollback(True)

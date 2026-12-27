@@ -28,7 +28,7 @@
   .visual:fullscreen { overflow: auto; padding: 4vw; }
   .visual:fullscreen > button { float: right; }
   .visual-body { margin-top: 1rem; }
-  .visual-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 2fr) auto; align-items: center; gap: .65rem; font-size: var(--sm); border-bottom: var(--border); padding: .68rem .5rem; }
+  .visual-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 2fr) 7rem; align-items: center; gap: .65rem; font-size: var(--sm); border-bottom: var(--border); padding: .68rem .5rem; }
   .visual-item:hover, .visual-item:focus { background: var(--hover); }
   .visual-name small { display: block; color: var(--muted); }
   .visual-value { min-width: 4.6rem; text-align: right; }

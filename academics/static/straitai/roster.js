@@ -6,7 +6,6 @@ const feedback = document.querySelector(".filter-feedback");
 const students = Array.from(document.querySelectorAll("#grade-rows tr"), row => ({
   row,
   identity: (row.cells[0].textContent + " " + row.cells[1].textContent).toLowerCase(),
-
 }));
 
 function filterRoster() {
