@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_http_methods
 
+from academics.audit import grade_write
 from academics.views import assigned_offering
 
 from .services import HEADER, preview_rows, read_csv, save_batch
@@ -50,7 +51,7 @@ def confirm(request, assessment, context):
         context["error"] = "Invalid or expired preview. Upload the file again."
         return render(request, "grade_import/import.html", context, status=400)
     try:
-        with transaction.atomic():
+        with transaction.atomic(), grade_write(request.user, "csv"):
             context["summary"] = save_batch(assessment, preview["rows"])
     except ValidationError as exc:
         context["error"] = " ".join(exc.messages)

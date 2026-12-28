@@ -2,10 +2,11 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from academics import views
+from academics import audit, insights, views
 from grade_import.views import grade_import
 from reports.course import course_report
 from reports.department import department_report
+from reports.evidence import database_evidence
 
 urlpatterns = [
     path("accounts/login/", views.RoleLoginView.as_view(), name="login"),
@@ -88,5 +89,18 @@ urlpatterns = [
         views.department_mappings,
         name="department-mappings",
     ),
+    path("dashboard/instructor/offerings/<int:offering_id>/insights/",
+         insights.insights, name="course-insights"),
+    path("dashboard/instructor/offerings/<int:offering_id>/compare/",
+         insights.insights, {"compare": True}, name="course-comparison"),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/grades/<int:enrollment_id>/history/",
+        audit.history, name="grade-history",
+    ),
+    path(
+        "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/activity/",
+        audit.history, name="grade-activity",
+    ),
+    path("admin/performance/", database_evidence, name="database-evidence"),
     path("admin/", admin.site.urls),
 ]

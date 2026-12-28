@@ -5,6 +5,7 @@
 {% block header %}{% if user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
   <section class="panel signin">
+    {% if not user.is_authenticated %}{% include "shared/theme.html" %}{% endif %}
     <a class="brand" href="{% url 'home' %}">{% include "shared/brand.html" %}</a>
     <h1>Sign in</h1>
     <p class="muted">Enter your StraitAI credentials to access your academic workspace.</p>

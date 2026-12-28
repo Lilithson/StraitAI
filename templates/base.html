@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{% static 'straitai/theme.js' %}"></script>
   <title>{% block title %}StraitAI{% endblock %}</title>
   <link rel="icon" href="{% static 'straitai/mark.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'straitai/app.css' %}">
   <link rel="stylesheet" href="{% static 'straitai/analytics.css' %}">
+  <link rel="stylesheet" href="{% static 'straitai/views.css' %}">
+  <script src="{% static 'straitai/views.js' %}" defer></script>
   {% block page_styles %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -17,6 +20,7 @@
         <a class="brand" href="{% url 'home' %}">{% include "shared/brand.html" %}</a>
         {% block navigation %}{% endblock %}
         {% if user.is_authenticated %}
+          {% include "shared/theme.html" %}
           <nav class="account" aria-label="Account">
             <span class="avatar" aria-hidden="true">{% if user.get_full_name %}{{ user.first_name|first }}{{ user.last_name|first }}{% else %}{{ user.get_username|first|upper }}{% endif %}</span>
             <span>{{ user.get_full_name|default:user.get_username }}<small>{% block role %}{% endblock %}</small></span>

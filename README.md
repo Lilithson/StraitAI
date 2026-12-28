@@ -1,8 +1,125 @@
-# StraitAI
+<div align="center">
+  <img src="academics/static/straitai/mark.svg" width="72" alt="StraitAI logo">
+  <h1>StraitAI</h1>
+  <p><strong>Program Outcome Management System</strong></p>
+  <p>Bridging grades and learning outcomes.</p>
+</div>
 
-Program Outcome Management System
+[![CI](https://github.com/Lilithson/StraitAI/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Lilithson/StraitAI/actions/workflows/ci.yml)
+[![Docker deployment](https://github.com/Lilithson/StraitAI/actions/workflows/docker.yaml/badge.svg?branch=master)](https://github.com/Lilithson/StraitAI/actions/workflows/docker.yaml)
 
-Bridging Grades and Learning Outcomes
+StraitAI connects assessment grades to measurable learning outcomes (LOs) and program outcomes (POs). Built for the CSE 311 and CSE 321 academic projects, it provides role-specific workflows, transparent weighted calculations and institutional performance reports.
+
+**Navigate:** [Docker quick start](#docker-quick-start) · [Local setup](#local-setup) · [How to use](#how-to-use) · [Outcome calculations](#outcome-calculations) · [CI/CD](#cicd) · [Team](#team)
+
+## Application preview
+
+| Instructor gradebook | Student dashboard |
+| --- | --- |
+| ![Gradebook](docs/ux/analytics/after/gradebook.png) | ![Student dashboard](docs/ux/analytics/after/student.png) |
+| **Program outcome mapping** | **Academic report** |
+| ![Mapping](docs/ux/analytics/after/program-map.png) | ![Report](docs/ux/analytics/after/report.png) |
+
+Screenshots use synthetic academic data. See the [UI design and verification notes](docs/ux/academic-analytics.md).
+
+## Features and roles
+
+| Role | Capabilities |
+| --- | --- |
+| Superuser | Configure departments, users, groups and profiles through administration. |
+| Department head | Manage courses, offerings and enrollments; review program mappings and departmental performance. |
+| Instructor | Define learning outcomes and assessments, edit mappings, enter grades, import CSV files and inspect course reports. |
+| Student | View personal grades, learning and program outcomes, calculation breakdowns and printable reports. |
+
+The gradebook is assessment-specific. Score colors are descriptive bands, not official achievement thresholds. Missing grades are distinct from recorded zeroes.
+
+## Technology and architecture
+
+Python 3.12 · Django 5.2.20 · PostgreSQL 16 · psycopg · Django templates · CSS / JavaScript · Gunicorn · WhiteNoise · Docker · GitHub Actions.
+
+```mermaid
+flowchart LR
+    B[Browser] --> W[Django views and templates]
+    W --> A[Authorization and academic workflows]
+    A --> O[Outcome calculations and reporting]
+    A --> D[(PostgreSQL)]
+    O --> D
+```
+
+The relational model connects departments to courses and program outcomes; course offerings to terms, instructors, assessments and learning outcomes; and students to offerings through enrollments. Grades connect enrollments and assessments. Weighted mapping records connect assessments to LOs and LOs to POs. Database constraints and transactional grade workflows protect integrity.
+
+## Docker quick start
+
+The repository includes a Dockerfile, not a local Compose file. The following is a standalone local demo using Docker CLI, a dedicated network and a persistent PostgreSQL volume. Install Docker with a running engine and Git first. Commands below use a macOS/Linux shell.
+
+```bash
+git clone https://github.com/Lilithson/StraitAI.git
+cd StraitAI
+docker network create straitai-local
+docker volume create straitai-local-db
+DB_PASSWORD=$(openssl rand -hex 24)
+SECRET_KEY=$(openssl rand -hex 32)
+docker run -d --name straitai-db --network straitai-local \
+  -e POSTGRES_DB=straitai -e POSTGRES_USER=straitai \
+  -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+  -v straitai-local-db:/var/lib/postgresql/data postgres:16
+```
+
+Wait until PostgreSQL is ready (repeat the check if needed):
+
+```bash
+docker exec straitai-db pg_isready -U straitai -d straitai
+docker build -t straitai:local .
+docker run -d --name straitai-web --network straitai-local \
+  -p 127.0.0.1:8000:8000 \
+  -e SECRET_KEY="$SECRET_KEY" -e DJANGO_DEBUG=true \
+  -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 \
+  -e DB_HOST=straitai-db -e DB_NAME=straitai -e DB_USER=straitai \
+  -e DB_PASSWORD="$DB_PASSWORD" -e DB_PORT=5432 straitai:local
+docker logs -f straitai-web
+```
+
+The entrypoint applies migrations and collects static files before starting Gunicorn. Once started, press Ctrl+C to exit log viewing (the container keeps running). Open <http://localhost:8000/accounts/login/>.
+
+Create synthetic demo accounts and set passwords interactively:
+
+```bash
+docker exec straitai-web python manage.py seed_demo
+docker exec -it straitai-web python manage.py changepassword demo_instructor
+docker exec -it straitai-web python manage.py changepassword demo_elif
+docker exec -it straitai-web python manage.py changepassword demo_head
+docker exec -it straitai-web python manage.py changepassword demo_student
+# Optional administrator
+docker exec -it straitai-web python manage.py createsuperuser
+```
+
+Stop with `docker stop straitai-web straitai-db`. Resume with `docker start straitai-db` (wait for readiness), then `docker start straitai-web`. These commands assume fresh container names and a fresh volume; do not regenerate the database password when reusing an initialized volume. Local debug settings are not suitable for production.
+
+## CI/CD
+
+```mermaid
+flowchart TD
+    F[Feature branch] --> P[Pull request to develop]
+    P --> C[PostgreSQL CI and peer review]
+    C --> D[develop integration]
+    D --> M[Reviewed release to master]
+    M --> I[CI workflow]
+    M --> B[Build and publish Docker image to GHCR]
+    B --> V[SSH deployment to VPS]
+    V --> H[Compose health check]
+```
+
+**Continuous Integration:** [ci.yml](.github/workflows/ci.yml) runs on pushes and pull requests. It starts PostgreSQL 16, installs dependencies, checks Django and migration consistency, applies migrations, collects static files, runs tests, and uploads a source ZIP with SHA-256 checksum.
+
+**Continuous Deployment:** [docker.yaml](.github/workflows/docker.yaml) publishes `ghcr.io/lilithson/straitai` on master pushes, `v*` tags and manual dispatch. It generates commit SHA tags, version tags when applicable and `latest` on the default branch. After publication, runs on `master` deploy through SSH to the production VPS:
+
+```bash
+cd ~/straitai
+docker compose pull web
+docker compose up -d --no-deps --wait --wait-timeout 120 web
+```
+
+The VPS must already have a working Compose configuration and registry access. Production secrets are configured in GitHub, not committed. The image runs as a non-root user and checks the login endpoint for health. The production deployment job depends on image publication, not on the separate CI workflow; review and passing PR checks should therefore be verified before merging to master. Actual run status is available in [Actions](https://github.com/Lilithson/StraitAI/actions). No live service URL is specified here.
 
 ## Local setup
 
@@ -73,6 +190,10 @@ The command creates four accounts with unusable passwords. Set a local password 
 | `demo_student` | Compare missing grades in CSE311 with the CSE321 quiz score of 72. |
 
 Run `python manage.py test academics.test_demo` to check the fixture and the normal write routes on PostgreSQL. The tests submit cross-offering IDs, duplicate mappings and invalid grades, then check the stored records. Two independent sessions also submit different scores for the same blank grade. The test verifies PostgreSQL's read-committed isolation, one saved grade and a stale-submission error for the other session.
+
+## How to use
+
+Start with the synthetic demo above, or configure a new academic catalog using the following workflows. Sign in through `/accounts/login/`; superusers can open administration from the application.
 
 ## Academic catalog
 
@@ -175,3 +296,35 @@ The final row totals the included mapping weights and weighted scores. The calcu
 As a superuser, add an active account to the `Student` group and create a student profile with a unique student number and department. Sign in as the staff department head and select **Manage enrollments** on the department dashboard. Add an enrollment by selecting a student and an offering in the same department. To remove it, open the enrollment and confirm deletion.
 
 Each student can enroll once per offering. Students see their own courses and terms on their dashboard. Removing an enrollment removes that course from the dashboard. A saved grade protects its enrollment and assessment from deletion.
+
+
+## Team
+
+| Member | GitHub | Responsibility |
+| --- | --- | --- |
+| Faruk Emre Afşar | `Lilithson` | Scrum Master, architecture, ORM, migrations, integrity and integration |
+| İpek Ertürk | `ipekerturk` | Product Owner, backlog, acceptance criteria, UI and student reports |
+| Begüm Uzuner | `uznrbegum` | Authentication, authorization, instructor portal and academic workflows |
+| Berkay Bıyık | `BerkayBiyik` | Calculations, CSV import, testing, performance and CI/CD |
+
+## Contributing and project management
+
+Use GitHub Issues and [Project 8](https://github.com/users/Lilithson/projects/8) for backlog, sprint ownership and review evidence. Work from `develop` on focused feature branches, open reviewed PRs to `develop`, verify integration and release through `master`. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [team workflow](docs/scrum/team-workflow.md) for the full process.
+
+## Verification snapshot and limitations
+
+The [27 December 2026 UI verification record](docs/ux/academic-analytics.md) reports 154 passing local PostgreSQL tests, 432 responsive checks and unchanged query counts across 21 routes. Automated accessibility checks are not a full compliance certification. Safari, Firefox, physical devices and screen readers were not verified in that record. The pre-existing anonymous `/admin/login/` HTTP 500 is documented; use the application login route instead. Consult GitHub Actions for the current revision's CI and deployment results.
+
+## P0 academic enhancements · 28 December 2026
+
+Students can explore their own scores, weights and outcome relationships. Instructors can compare enrolled students, inspect mapping coverage, review grade changes and request course alerts. Department heads can compare course outcomes for a term. The new chart, card and heatmap options preserve the original tables. Choose Light, Dark or System, download a scoped CSV, or use Print report to save a PDF in the browser.
+
+For a clean local PostgreSQL environment configured as above, run `python manage.py migrate`, `python manage.py collectstatic --noinput` and `python manage.py test`. The local P0 run passed 175 tests. Grade history starts at installation. Live reports still use the existing calculations. The experimental assessment snapshot starts unpopulated and requires an explicit `python manage.py refresh_assessment_snapshot` on the test database. Later writes can make it stale.
+
+See the [team handoff](docs/p0-final-enhancement-summary.md), [role walkthrough](docs/ux/advanced-academic-experience.md) and [PostgreSQL evidence](docs/database/p0-database-enhancements.md). Open the [visual review](docs/ux/p0-review.html) from a local checkout to explore the screenshots and timing charts.
+
+## Final polish and reliability · 28 December 2026
+
+The [final verification record](docs/final-polish-progress.md) supersedes the earlier admin login warning. Anonymous access to `/admin/login/` now renders the sign-in form. Instructors can trace weighted paths in **Course insights → Outcome flow** using the keyboard, pointer or fullscreen view where supported. Active staff superusers can open **Database performance** from the administration header to review the historical synthetic P0 measurements. This page runs no benchmarks or refreshes.
+
+All 183 local PostgreSQL tests passed. Both synthetic fixtures retained their academic results and all 30 measured routes retained their query counts. For PDF output, choose **Print report → Save as PDF** in the browser. The verification record includes screenshots, browser coverage and remaining limitations.

@@ -12,6 +12,11 @@ from academics.models import (
 )
 
 
+def can_access_academic_module(user):
+    # Django also builds the module list while rendering the anonymous login page.
+    return user.is_authenticated and (user.is_superuser or user.headed_departments.exists())
+
+
 @admin.register(Department)
 class DepartmentAdmin(admin.ModelAdmin):
     list_display = ("code", "name", "head")
@@ -24,7 +29,7 @@ class DepartmentAdmin(admin.ModelAdmin):
         return queryset.filter(head=request.user)
 
     def has_module_permission(self, request):
-        return request.user.is_superuser or Department.objects.filter(head=request.user).exists()
+        return can_access_academic_module(request.user)
 
     def has_view_permission(self, request, obj=None):
         if request.user.is_superuser:
@@ -57,7 +62,7 @@ class AcademicTermAdmin(admin.ModelAdmin):
     ordering = ("-start_date",)
 
     def has_module_permission(self, request):
-        return request.user.is_superuser or Department.objects.filter(head=request.user).exists()
+        return can_access_academic_module(request.user)
 
     def has_add_permission(self, request):
         return request.user.is_superuser or Department.objects.filter(head=request.user).exists()
@@ -103,7 +108,7 @@ class ProgramOutcomeAdmin(admin.ModelAdmin):
         return obj.department.head_id == request.user.pk
 
     def has_module_permission(self, request):
-        return request.user.is_superuser or Department.objects.filter(head=request.user).exists()
+        return can_access_academic_module(request.user)
 
     def has_add_permission(self, request):
         return request.user.is_superuser or Department.objects.filter(head=request.user).exists()
@@ -129,7 +134,7 @@ class DepartmentScopedAdmin(admin.ModelAdmin):
         return queryset.filter(**{f"{self.department_lookup}__head": request.user})
 
     def has_module_permission(self, request):
-        return request.user.is_superuser or request.user.headed_departments.exists()
+        return can_access_academic_module(request.user)
 
     def has_view_permission(self, request, obj=None):
         if obj is None:
