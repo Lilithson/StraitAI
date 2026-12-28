@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Bulk import | StraitAI{% endblock %}
+{% block role %}Superuser{% endblock %}
+{% block navigation %}<nav class="primary" aria-label="Administration"><a href="{% url 'admin:index' %}">Administration</a></nav>{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'straitai/import.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bulk import</h1>
+    <p class="muted">Create academic records from a CSV file. Each file is confirmed separately.</p>
+  </div>
+  <a class="inline" href="{% url 'admin:index' %}">{% include "shared/icon.html" with name="back" %} Administration</a>
+</div>
+<div class="import-layout">
+  <nav class="panel import-menu" aria-label="Record types in import order">
+    <h2>Import order</h2>
+    {% for key,item in formats.items %}
+      <a href="?type={{ key }}"{% if key == kind %} aria-current="page"{% endif %}>
+        <span>{{ forloop.counter|stringformat:"02d" }}</span>{{ item.label }}
+      </a>
+    {% endfor %}
+    <p class="fine">For grades, the assigned instructor opens the assessment’s Gradebook and chooses Import CSV.</p>
+  </nav>
+  <div class="import-work">
+    {% if spec %}
+      <section class="panel">
+        <div class="heading">
+          <h2>{{ spec.label }}</h2>
+          <a class="button secondary" href="?type={{ kind }}&amp;template=1">{% include "shared/icon.html" with name="download" %}Download template</a>
+        </div>
+        <p class="muted">{{ spec.guidance }}</p>
+        {% if account %}<p class="note">New accounts have no usable password. Set credentials separately. No staff or superuser access is granted.</p>{% endif %}
+        <details class="import-format" open>
+          <summary>CSV columns and example</summary>
+          <p class="fine">Keep every column in this order. {% if account %}First and last names may be blank. All other values are required.{% else %}All values are required.{% endif %} Use codes and usernames exactly as registered.</p>
+          <pre tabindex="0">{{ spec.header|join:"," }}
+{{ spec.example }}</pre>
+          {% for field,hint in hints %}<p class="fine"><strong>{{ field }}</strong> · {{ hint }}</p>{% endfor %}
+        </details>
+      </section>
+      {% include "shared/import_steps.html" %}
+    {% endif %}
+    {% if error %}<p class="alert error" role="alert"><strong>Import rejected.</strong> {{ error }} Nothing was saved.</p>{% endif %}
+    {% if summary %}
+      <section class="panel" role="status">
+        <p class="alert success"><strong>Import complete.</strong> {{ summary }} record{{ summary|pluralize }} created. No existing records replaced.</p>
+        <p><a href="?type={{ kind }}">Import another file</a> or choose the next record type.</p>
+      </section>
+    {% endif %}
+    {% if rows %}
+      <section class="panel flush">
+        <div class="panel-top">
+          <div class="heading">
+            <h2>Preview <span class="count">{{ rows|length }}</span></h2>
+            {% if error_token %}
+              <form method="post">{% csrf_token %}
+                <input type="hidden" name="token" value="{{ error_token }}">
+                <button class="secondary" name="action" value="errors">Download errors</button>
+              </form>
+            {% endif %}
+          </div>
+          {% if token %}<p class="muted">Nothing has been saved. Check every row and confirm within 15 minutes.</p>{% endif %}
+        </div>
+        <div class="preview scroll" role="region" aria-label="CSV preview" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Row</th><th scope="col">Validation</th>{% for field in spec.header %}<th scope="col">{{ field }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for row in rows %}
+                <tr{% if row.error %} class="invalid"{% endif %}>
+                  <th scope="row">{{ row.number }}</th>
+                  <td>{% if row.error %}{{ row.error }}{% else %}<span class="badge success">Ready</span>{% endif %}{% if row.warning %} {{ row.warning }}{% endif %}</td>
+                  {% for value in row.values %}<td>{{ value|default:"—" }}</td>{% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if token %}
+          <form method="post" class="actions entry">{% csrf_token %}
+            <input type="hidden" name="token" value="{{ token }}">
+            <button name="action" value="confirm">Confirm import</button>
+            <a href="?type={{ kind }}">Cancel</a>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+    {% if spec and not token and not summary %}
+      <form method="post" enctype="multipart/form-data" class="panel import-file">
+        {% csrf_token %}
+        <h2>Upload a file</h2>
+        <p class="muted" id="rules">UTF-8 CSV with a header, up to 500 data rows and 512 KiB. Quote values containing commas. Existing records and duplicate rows block the entire import.</p>
+        <label for="file">{{ spec.label }} CSV</label>
+        <input type="file" name="file" accept=".csv" required id="file" aria-describedby="rules">
+        <button name="action" value="preview">Preview records {% include "shared/icon.html" with name="arrow" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
