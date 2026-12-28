@@ -42,6 +42,37 @@ class WorkspacePresentationTests(TestCase):
         self.assertNotContains(page, "Instructor navigation", status_code=403)
         self.assertNotContains(page, reverse("admin:index"), status_code=403)
 
+    def test_guides_follow_signed_in_role_and_link_to_authorized_workflows(self):
+        url = reverse("how-to-use")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+        users = get_user_model().objects
+        users.create_superuser(username="guide-admin")
+        for username, role, topic, route in (
+            ("demo_elif", "student", "Understand your scores", "student-outcomes"),
+            ("demo_instructor", "instructor", "Enter or import grades", "instructor-dashboard"),
+            ("demo_head", "department", "Manage academic records", "admin:academics_enrollment_changelist"),
+            ("guide-admin", "superuser", "Import records from CSV", "bulk-import"),
+        ):
+            with self.subTest(role=role):
+                self.sign_in(username)
+                page = self.client.get(url, {"role": "superuser"})
+                self.assertTemplateUsed(page, f"guides/{role}.html")
+                self.assertContains(page, topic)
+                self.assertContains(page, f'href="{reverse(route)}"')
+                self.assertContains(page, 'aria-current="page"', count=1)
+                self.assertEqual(self.client.get(reverse(route)).status_code, 200)
+                if role != "superuser":
+                    self.assertNotContains(page, reverse("bulk-import"))
+        self.assertEqual(self.client.post(url).status_code, 405)
+
+    def test_guide_without_workspace_only_shows_access_instructions(self):
+        user = get_user_model().objects.create_user(username="unassigned")
+        self.client.force_login(user)
+        page = self.client.get(reverse("how-to-use"))
+        self.assertTemplateUsed(page, "guides/access.html")
+        self.assertNotContains(page, reverse("admin:index"))
+        self.assertNotContains(page, reverse("student-dashboard"))
+
     def test_grade_error_keeps_the_original_score_and_describes_the_error(self):
         self.sign_in("demo_instructor")
         grade = Grade.objects.get(assessment=self.exam)

@@ -1,0 +1,33 @@
+{% extends "guides/base.html" %}
+{% block audience %}Department head guide{% endblock %}
+{% block workspace_link %}<a href="{% url 'department-dashboard' %}">Open your departments</a>{% endblock %}
+{% block topics %}
+  {% if user.is_staff %}<a href="#records">Manage academic records</a>{% endif %}
+  <a href="#mappings">Review outcome mappings</a>
+  <a href="#performance">Compare performance</a>
+  <a href="#calendar">Schedule events and exams</a>
+{% endblock %}
+{% block tasks %}
+  {% if user.is_staff %}
+    <section class="entry" id="records" tabindex="-1">
+      <h2>Manage academic records</h2>
+      <p>Under <strong>Academic records</strong>, create an <a href="{% url 'admin:academics_academicterm_changelist' %}">academic term</a> with its start and end dates. Add the course under <a href="{% url 'admin:academics_course_changelist' %}">Courses</a>, then use <a href="{% url 'admin:academics_courseoffering_changelist' %}">Course offerings</a> to assign the course, term and instructor.</p>
+      <p>Open <a href="{% url 'admin:academics_enrollment_changelist' %}">Manage enrollments</a> and select the offering and student. Check the course code and term before saving. If the student or instructor is missing, ask an administrator to check their profile.</p>
+      <p>Use <a href="{% url 'admin:academics_programoutcome_changelist' %}">Program outcomes</a> to maintain the numbered outcomes that instructors map to their courses.</p>
+    </section>
+  {% endif %}
+  <section class="entry" id="mappings" tabindex="-1">
+    <h2>Review outcome mappings</h2>
+    <p>In <a href="{% url 'department-dashboard' %}">Your departments</a>, select <strong>Review program outcome mappings</strong> for a department. Check which course learning outcomes contribute to each program outcome and compare their weights. Ask the assigned instructor to correct missing or incorrect links.</p>
+  </section>
+  <section class="entry" id="performance" tabindex="-1">
+    <h2>Compare performance</h2>
+    <p>Open <strong>Department performance report</strong>, select a term and optionally enter a target out of 100. Select <strong>Apply</strong>. Review score coverage and enrollment counts alongside the results.</p>
+    <p>Choose <strong>Compare courses by program outcome</strong> to see how each offering performed. Use <strong>Download CSV</strong> or <strong>Print report</strong> to share the selected results.</p>
+  </section>
+  <section class="entry" id="calendar" tabindex="-1">
+    <h2>Schedule events and exams</h2>
+    <p>In <a href="{% url 'calendar' %}">Calendar</a>, select <strong>Add academic event</strong>. Choose your department and term, enter a title and start date, and add an end date for a multi-day event.</p>
+    <p>For an exam, select <strong>Schedule exam</strong>. Choose the course offering and enter the exam name, date, start and end times, and room. Save the exam, then check it in <strong>Exam schedule</strong>. Open an entry to edit or delete it.</p>
+  </section>
+{% endblock %}

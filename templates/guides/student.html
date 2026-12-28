@@ -1,0 +1,32 @@
+{% extends "guides/base.html" %}
+{% block audience %}Student guide{% endblock %}
+{% block workspace_link %}<a href="{% url 'student-dashboard' %}">Open dashboard</a>{% endblock %}
+{% block topics %}
+  <a href="#grades">Check your grades</a>
+  <a href="#outcomes">Understand your scores</a>
+  <a href="#exams">Find an exam</a>
+  <a href="#report">Print or download a report</a>
+{% endblock %}
+{% block tasks %}
+  <section class="entry" id="grades" tabindex="-1">
+    <h2>Check your grades</h2>
+    <p>On the <a href="{% url 'student-dashboard' %}">Dashboard</a>, choose a term and select <strong>Apply</strong>. This filters your courses. Program outcomes still include all enrolled terms.</p>
+    <p>Each course lists assessment weights and grades out of 100. <strong>Not entered</strong> means the instructor hasn’t recorded a grade. A recorded zero counts toward your score.</p>
+    <p>Choose <strong>Chart</strong> or <strong>Heatmap</strong> to compare results. Return to <strong>Table</strong> or <strong>List</strong> for the original rows. If a course is missing, check <strong>All terms</strong> and ask your department head to verify your enrollment.</p>
+  </section>
+  <section class="entry" id="outcomes" tabindex="-1">
+    <h2>Understand your scores</h2>
+    <p>Open <a href="{% url 'student-outcomes' %}">My outcomes</a>. A learning outcome (LO) measures a skill in a course. A program outcome (PO) combines related learning outcomes across courses.</p>
+    <p>Choose an outcome under <strong>Explore a score</strong> to see its linked results. Open <strong>Show calculation</strong> to check each contribution and mapping weight. Select <strong>Reset</strong> to show everything again.</p>
+    <p><strong>Partial</strong> means some inputs are missing. The calculation divides the weighted sum by the weights of scored inputs only. <strong>No data</strong> means there’s no score to calculate yet.</p>
+  </section>
+  <section class="entry" id="exams" tabindex="-1">
+    <h2>Find an exam</h2>
+    <p>Open the <a href="{% url 'calendar' %}?view=exams">Exam schedule</a>, choose a term and select <strong>Apply</strong>. Select an exam name to see the course, date, time and room. You’ll see exams for your enrolled courses.</p>
+    <p>Use <strong>Academic calendar</strong> for term dates, deadlines and breaks. In <strong>Month</strong>, choose a day to see its events.</p>
+  </section>
+  <section class="entry" id="report" tabindex="-1">
+    <h2>Print or download a report</h2>
+    <p>Open <a href="{% url 'student-report' user.pk %}">Printable report</a> for grades and outcome calculations across all terms. Choose <strong>Download CSV</strong> for a spreadsheet or <strong>Print report</strong> and select <strong>Save as PDF</strong> in the print dialog.</p>
+  </section>
+{% endblock %}
