@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "academics.apps.AcademicsConfig",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -101,3 +102,23 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_HSTS_SECONDS = 3600
+
+
+def ai_limit(name, default, maximum):
+    try:
+        return max(0, min(int(os.environ.get(name, default)), maximum))
+    except ValueError:
+        return 0
+
+
+AI_ENABLED = os.environ.get("AI_ENABLED", "false").lower() == "true"
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "gemini").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+AI_MODEL = os.environ.get("AI_MODEL", "").strip()
+AI_DAILY_USER_LIMIT = ai_limit("AI_DAILY_USER_LIMIT", 10, 1000)
+AI_GLOBAL_DAILY_LIMIT = ai_limit("AI_GLOBAL_DAILY_LIMIT", 100, 10000)
+AI_MAX_OUTPUT_TOKENS = ai_limit("AI_MAX_OUTPUT_TOKENS", 1024, 2048)
+AI_INPUT_CHARS = 1200
+AI_CONTEXT_BYTES = 12000
+AI_HISTORY_MESSAGES = 6
+AI_TIMEOUT_SECONDS = 15
