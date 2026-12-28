@@ -13,7 +13,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from academics.models import AcademicTerm, CalendarEvent, CourseOffering, Department
+from academics.models import AcademicTerm, CalendarEvent, CourseOffering, Department, Reservation
+from academics.office_hours import participant_reservations
 from academics.views import workspace_name
 
 
@@ -36,6 +37,7 @@ def calendar_scope(user):
         Q(offering=None) | Q(offering__in=offerings)
     ).select_related("term", "department", "offering__course")
     return {
+        "role": role.split("-")[0],
         "workspace": f"workspace/{role.split('-')[0]}.html",
         "can_manage": role in ("superuser", "department-dashboard"),
         "departments": departments, "offerings": offerings, "events": events,
@@ -55,8 +57,30 @@ class TermDate:
         return self.start_date
 
 
-def academic_entries(terms, events):
-    entries = list(events)
+@dataclass
+class OfficeHoursEntry:
+    reservation: Reservation
+    counterpart: str
+    offering = None
+    title = "Office Hours"
+
+    @property
+    def start_date(self):
+        return self.reservation.start_date
+
+    end_date = start_date
+
+    @property
+    def start_time(self):
+        return self.reservation.start_time
+
+    @property
+    def end_time(self):
+        return self.reservation.end_time
+
+
+def academic_entries(terms, events, meetings=()):
+    entries = [*events, *meetings]
     for term in terms:
         entries.extend([
             TermDate(term, "Term begins", term.start_date),
@@ -73,7 +97,9 @@ def calendar_weeks(dates, entries):
         lane = next((i for i, previous in enumerate(lanes)
                      if previous.end_date < item.start_date), len(lanes))
         item.lane = lane
-        if item.offering:
+        if isinstance(item, OfficeHoursEntry):
+            item.color = "office"
+        elif item.offering:
             item.color = "exam"
         else:
             preferred = crc32(item.title.encode()) % 6
@@ -142,8 +168,15 @@ def calendar(request):
     context.update(view=view, today=today, month=month, terms=terms, selected=selected)
     if view == "month":
         dates = Calendar().monthdatescalendar(month.year, month.month)
+        meetings = []
+        reservations = participant_reservations(request.user, context["role"]).filter(
+            status=Reservation.Status.APPROVED, start_date__range=(dates[0][0], dates[-1][-1]),
+        )
+        for row in reservations:
+            other = row.student.user if context["role"] == "instructor" else row.instructor.user
+            meetings.append(OfficeHoursEntry(row, other.get_full_name() or other.get_username()))
         entries = academic_entries(
-            terms, events.filter(start_date__lte=dates[-1][-1], end_date__gte=dates[0][0])
+            terms, events.filter(start_date__lte=dates[-1][-1], end_date__gte=dates[0][0]), meetings,
         )
         day = parse_day(request.GET.get("day"))
         if day and not month <= day <= last:

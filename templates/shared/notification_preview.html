@@ -1,0 +1,20 @@
+<details{% if generated %} data-new-reminders{% endif %}>
+  <summary class="bell" aria-label="Notifications, {{ unread }} unread">
+    {% include "shared/icon.html" with name="bell" %}
+    {% if unread %}<span class="bell-count">{{ unread }}</span>{% endif %}
+  </summary>
+  <div class="panel flush notification-menu">
+    <div class="heading"><strong>Notifications</strong><span class="muted">{{ unread }} unread</span></div>
+    <ul>
+      {% for notice in notices %}
+        <li class="notice{% if not notice.read_at %} unread{% endif %}">
+          {% if not notice.read_at %}<span class="sr-only">Unread</span>{% endif %}
+          {% include "shared/notification_link.html" %}
+        </li>
+      {% empty %}
+        <li class="notice muted">No notifications yet.</li>
+      {% endfor %}
+    </ul>
+    <a href="{% url 'notifications' %}">View all notifications {% include "shared/icon.html" with name="arrow" %}</a>
+  </div>
+</details>

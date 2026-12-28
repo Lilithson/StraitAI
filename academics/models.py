@@ -1,3 +1,4 @@
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -411,5 +412,94 @@ class GradeChange(models.Model):
             models.CheckConstraint(
                 condition=models.Q(previous__range=(0, 100), current__range=(0, 100)),
                 name="grade_change_valid_scores",
+            ),
+        ]
+
+
+OFFICE_TIMES = tuple(
+    time(hour, minute)
+    for hour in (9, 10, 11, 13, 14, 15)
+    for minute in (0, 30)
+)
+
+
+class Reservation(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+
+    student = models.ForeignKey(StudentProfile, on_delete=models.PROTECT, related_name="reservations")
+    instructor = models.ForeignKey(InstructorProfile, on_delete=models.PROTECT, related_name="reservations")
+    start_date = models.DateField()
+    start_time = models.TimeField()
+    topic = models.CharField(max_length=160, blank=True)
+    status = models.CharField(max_length=10, choices=Status, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("start_date", "start_time", "pk")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(start_date__iso_week_day__lte=5, start_time__in=OFFICE_TIMES),
+                name="office_weekday_fixed_slot",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=("pending", "approved", "rejected", "cancelled")),
+                name="office_valid_status",
+            ),
+        ] + [
+            models.UniqueConstraint(
+                fields=(participant, "start_date", "start_time"),
+                condition=models.Q(status__in=("pending", "approved")),
+                name=f"office_unique_active_{participant}",
+            ) for participant in ("student", "instructor")
+        ]
+
+    @property
+    def end_time(self):
+        return (datetime.combine(self.start_date, self.start_time) + timedelta(minutes=30)).time()
+
+
+class Notification(models.Model):
+    class Kind(models.TextChoices):
+        REQUEST = "request", "New office hours request"
+        APPROVED = "approved", "Office hours approved"
+        REJECTED = "rejected", "Office hours rejected"
+        CANCELLED = "cancelled", "Office hours cancelled"
+        OFFICE_DAY = "office_day", "Office hours in 1 day"
+        EXAM_WEEK = "exam_week", "Exam in 7 days"
+        EXAM_DAY = "exam_day", "Exam in 1 day"
+
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=12, choices=Kind)
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, null=True)
+    exam = models.ForeignKey(CalendarEvent, on_delete=models.CASCADE, null=True)
+    # Remember the schedule that triggered an exam reminder, even after a reschedule.
+    exam_date = models.DateField(null=True)
+    exam_time = models.TimeField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ("-created_at", "-pk")
+        indexes = [models.Index(fields=("recipient", "-created_at", "-id"), name="notice_inbox")]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(reservation__isnull=False, exam__isnull=True,
+                             exam_date__isnull=True, exam_time__isnull=True)
+                    | models.Q(reservation__isnull=True, exam__isnull=False,
+                               exam_date__isnull=False, exam_time__isnull=False)
+                ),
+                name="notice_one_source",
+            ),
+            models.UniqueConstraint(
+                fields=("recipient", "reservation", "kind"), name="unique_reservation_notice",
+            ),
+            models.UniqueConstraint(
+                fields=("recipient", "exam", "exam_date", "exam_time", "kind"),
+                name="unique_exam_reminder",
             ),
         ]

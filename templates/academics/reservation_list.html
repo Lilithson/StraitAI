@@ -1,0 +1,44 @@
+<ul class="panel flush">
+  {% for row in rows %}
+    <li class="entry heading reservation" id="reservation-{{ row.pk }}">
+      <div>
+        <div class="inline">
+          <strong>{{ row.other.get_full_name|default:row.other.get_username }}</strong>
+          {% if role == "instructor" %}<span class="muted">{{ row.student.student_number }}</span>{% endif %}
+        </div>
+        <p>{{ row.start_date|date:"D, M j, Y" }} · {{ row.start_time|time:"H:i" }}–{{ row.end_time|time:"H:i" }}</p>
+        {% if row.topic %}<p class="muted">{{ row.topic }}</p>{% endif %}
+      </div>
+      <div class="actions">
+        <span class="badge {% if row.status == 'approved' %}success{% elif row.status == 'pending' %}pending{% elif row.status == 'rejected' %}invalid{% endif %}">
+          {{ row.get_status_display }}{% if row.status == 'pending' and historical %} · Expired{% endif %}
+        </span>
+        {% if not historical %}
+          {% if role == "instructor" and row.status == "pending" %}
+            <form method="post" action="{% url 'office-decide' row.pk 'approve' %}">
+              {% csrf_token %}<button>Approve</button>
+            </form>
+            <details>
+              <summary>Reject</summary>
+              <form method="post" action="{% url 'office-decide' row.pk 'reject' %}">
+                {% csrf_token %}<button>Confirm rejection</button>
+              </form>
+            </details>
+          {% else %}
+            {% if row.status == "approved" %}
+              <a href="{% url 'calendar' %}?month={{ row.start_date|date:'Y-m-d' }}&amp;day={{ row.start_date|date:'Y-m-d' }}#agenda">View in calendar</a>
+            {% endif %}
+            <details>
+              <summary>Cancel</summary>
+              <form method="post" action="{% url 'office-decide' row.pk 'cancel' %}">
+                {% csrf_token %}<button>Confirm cancellation</button>
+              </form>
+            </details>
+          {% endif %}
+        {% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="entry empty">{{ empty }}</li>
+  {% endfor %}
+</ul>

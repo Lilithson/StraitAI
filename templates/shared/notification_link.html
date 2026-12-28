@@ -1,0 +1,15 @@
+{% if notice.exam_id %}
+  <a href="{% url 'calendar-detail' notice.exam_id %}">
+    {{ notice.get_kind_display }}
+    <span>{{ notice.exam.offering.course.code }} · {{ notice.exam.title }}</span>
+    <span>{{ notice.exam_date|date:"D, M j, Y" }} · {{ notice.exam_time|time:"H:i" }}</span>
+  </a>
+{% else %}
+  {% with row=notice.reservation %}
+    <a href="{% url 'office-hours' %}#reservation-{{ row.pk }}">
+      {{ notice.get_kind_display }}
+      <span>{% if role == "instructor" %}{{ row.student.user.get_full_name|default:row.student.user.get_username }}{% else %}{{ row.instructor.user.get_full_name|default:row.instructor.user.get_username }}{% endif %}</span>
+      <span>{{ row.start_date|date:"D, M j, Y" }} · {{ row.start_time|time:"H:i" }}–{{ row.end_time|time:"H:i" }}</span>
+    </a>
+  {% endwith %}
+{% endif %}
