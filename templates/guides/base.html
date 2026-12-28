@@ -1,0 +1,16 @@
+{% extends workspace %}
+{% block title %}How to use StraitAI | {% block audience %}{% endblock %}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>How to use StraitAI</h1>
+    {% block workspace_link %}{% endblock %}
+  </div>
+  <div class="guide">
+    <nav class="panel flush links" aria-label="Guide topics">
+      {% block topics %}{% endblock %}
+    </nav>
+    <div class="panel flush guide-steps">
+      {% block tasks %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

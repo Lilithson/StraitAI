@@ -14,6 +14,7 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(next_page="login"), name="logout"),
     path("", views.home, name="home"),
     path("access-denied/", views.access_denied, name="access-denied"),
+    path("how-to-use/", views.how_to_use, name="how-to-use"),
     path("calendar/", calendar_views.calendar, name="calendar"),
     path("calendar/add/", calendar_views.event_form, name="calendar-add"),
     path("calendar/<int:pk>/", calendar_views.event_detail, name="calendar-detail"),

@@ -20,6 +20,7 @@
         <a class="brand" href="{% url 'home' %}">{% include "shared/brand.html" %}</a>
         {% block navigation %}{% endblock %}
         {% if user.is_authenticated %}
+          <a class="inline guide-link" href="{% url 'how-to-use' %}"{% if request.resolver_match.url_name == "how-to-use" %} aria-current="page"{% endif %}>How to use</a>
           {% include "shared/theme.html" %}
           <nav class="account" aria-label="Account">
             <span class="avatar" aria-hidden="true">{% if user.get_full_name %}{{ user.first_name|first }}{{ user.last_name|first }}{% else %}{{ user.get_username|first|upper }}{% endif %}</span>
