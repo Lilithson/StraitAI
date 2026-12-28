@@ -246,6 +246,43 @@ details[open] > summary::after { transform: rotate(225deg); }
   .entry .actions > .button { width: 100%; }
   input, select, textarea, .filter select, .row-tools input, .row-tools select { font-size: 1rem; }
 }
+@media screen {
+  .student-workspace {
+    --pad: clamp(.75rem, 1.35vw, 1.1rem);
+    --gap: clamp(.85rem, 1.5vw, 1.2rem);
+  }
+  .student-workspace main.wrap { padding-block: 1rem 2.5rem; }
+  .student-workspace .page-head { margin: 0 0 .85rem; gap: .45rem 1rem; }
+  .student-workspace h1 { font-size: clamp(1.4rem, 2vw, 1.65rem); }
+  .student-workspace .narrow { margin: 1rem auto; padding: 1.35rem; }
+  .student-workspace .symbol { width: 2.25rem; height: 2.25rem; margin-bottom: .65rem; }
+  .student-workspace .profile { gap: .55rem 1rem; margin: 1rem 0; }
+  .student-workspace .profile dd { margin: 0; }
+  .student-workspace .empty { padding: 1rem var(--pad); }
+  .student-workspace .panel + .panel { margin-top: .85rem; }
+  .student-workspace .bar { min-height: 3.75rem; }
+}
+@media screen and (max-width: 44rem) {
+  .student-workspace .primary:has(a:nth-child(4)) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 .5rem;
+  }
+  .student-workspace .primary a { font-size: var(--xs); }
+  .student-workspace .primary a > span { text-transform: capitalize; }
+  .student-workspace .nav-prefix, .student-workspace .account small { display: none; }
+  .student-workspace .account { margin-left: 0; min-width: 0; }
+  .student-workspace .account > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .student-workspace .appearance { min-width: 0; padding-inline: .35rem; }
+  .student-workspace .bar { column-gap: .45rem; }
+  .student-workspace .profile { grid-template-columns: auto minmax(0, 1fr); }
+}
+@media screen and (max-width: 23rem) {
+  .student-workspace .primary:has(a:nth-child(4)) { gap: 0 .2rem; }
+  .student-workspace .account { flex: 1 1 100%; justify-content: flex-end; padding-block: .2rem; }
+  .student-workspace .jump { gap: .2rem .5rem; }
+  .student-workspace .jump a { font-size: var(--xs); gap: .25rem; }
+}
 @media (prefers-reduced-motion: no-preference) {
   a, button, summary, .pill, select, input, textarea, tr {
     transition: background-color var(--quick), border-color var(--quick), box-shadow var(--quick), color var(--quick);

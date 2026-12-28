@@ -133,28 +133,28 @@ tfoot, .equation { background: var(--lavender); color: var(--deep); font-weight:
 
 /* Student progress and contribution tables */
 .dashboard { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
-.dashboard section > .heading { min-height: 2.55rem; margin-bottom: .75rem; }
-.dashboard .panel-top { padding-block: 1.1rem; }
+.dashboard section > .heading { min-height: 2.375rem; margin-bottom: .5rem; }
+.dashboard .panel-top { padding-block: .72rem; }
 .dashboard .course-title h3 { margin: 0; }
-.grades th, .grades td { padding: .68rem var(--pad); }
+.grades th, .grades td { padding: .5rem var(--pad); }
 .grades tr > :not(:first-child), .data tr > :not(:first-child), .breakdown tr > :not(:first-child) { text-align: right; }
-.grades tr > :last-child { width: 46%; }
+.grades tr > :last-child { width: 40%; }
 .grades .rail, .lo-row .rail { width: clamp(4rem, 8vw, 8rem); }
 .course-details, .po { border-top: var(--border); }
-.course-details summary { font-size: var(--body); }
-.lo-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem var(--pad); font-size: var(--sm); }
+.course-details summary { font-size: var(--sm); padding-block: .6rem; }
+.lo-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem var(--pad); font-size: var(--sm); }
 .lo-row small { display: block; font-size: var(--xs); color: var(--muted); margin-top: .15rem; }
 .lo-row + .lo-row { border-top: var(--border); }
-.lo-row:last-child { padding-bottom: var(--pad); }
-.po summary { padding-block: .79rem; gap: .9rem; }
+.lo-row:last-child { padding-bottom: .65rem; }
+.po summary { padding-block: .5rem; gap: .75rem; }
 .po-label { flex: 0 0 3rem; }
 .po-label small { display: block; color: var(--caution); font-size: .74rem; font-weight: 560; }
-.po .score, .po .no-data { display: flex; flex: 1; gap: .9rem; }
+.po .score, .po .no-data { display: flex; flex: 1; gap: .65rem; }
 .po .rail { flex: 1; width: auto; }
 .po .no-data { justify-content: end; background: transparent; padding: 0; color: var(--muted); }
 .po .no-data::before { content: ""; border-top: 1px dashed var(--edge); flex: 1; }
-.po > div { padding: 0 var(--pad) 1.1rem; font-size: var(--sm); }
-.po .inline { margin-top: .65rem; }
+.po > div { padding: 0 var(--pad) .8rem; font-size: var(--sm); }
+.po .inline { margin-top: .4rem; }
 .po:last-child summary, .course-details:not([open]) summary { border-radius: 0 0 var(--radius) var(--radius); }
 .score-path, .steps { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; }
 .score-path li, .steps li { display: inline-flex; gap: .9rem; align-items: center; font-size: var(--sm); font-weight: 560; }
@@ -162,15 +162,18 @@ tfoot, .equation { background: var(--lavender); color: var(--deep); font-weight:
 .score-path li:last-child::after, .steps li:last-child::after { content: none; }
 .score-path li:nth-last-child(2) { color: var(--indigo); }
 .score-path li:last-child { color: var(--purple); }
-.explainer p { margin-top: .7rem; }
+.explainer p { margin-top: .45rem; font-size: var(--sm); }
+.explainer .filter { margin-top: .65rem; gap: .5rem; }
+.explainer .filter select { flex: 1 1 12rem; max-width: 25rem; min-width: 0; }
+.explainer output:empty { display: none; }
 .result { margin-block: .55rem; gap: .55rem 1rem; }
 .result .muted { font-size: var(--xs); }
-.outcome { display: grid; grid-template-columns: 4rem 1fr 16rem; align-items: start; gap: 1rem; }
+.outcome { display: grid; grid-template-columns: 4rem minmax(0, 1fr) minmax(12rem, 22%); align-items: center; gap: .75rem; }
 .outcome p { font-size: var(--sm); }
-.outcome .result { justify-content: flex-end; margin: 0; text-align: right; }
-.outcome .rail { width: 10rem; }
-.outcome-list summary { width: fit-content; padding: .55rem .5rem .55rem 0; }
-.outcome-list details { margin-top: .45rem; }
+.outcome .result { justify-content: flex-end; margin: 0; text-align: right; gap: .3rem .55rem; }
+.outcome .rail { width: clamp(5rem, 9vw, 9rem); }
+.outcome-list summary { width: fit-content; padding: .4rem .5rem .2rem 0; }
+.outcome-list details { margin-top: .15rem; }
 .breakdown { margin: 1rem 0 .85rem; border: var(--border); border-radius: var(--small-radius); }
 .breakdown thead th { border-top: 0; }
 .breakdown td { white-space: nowrap; }
@@ -206,7 +209,8 @@ tfoot, .equation { background: var(--lavender); color: var(--deep); font-weight:
   .po-label { flex-basis: 2.7rem; }
   .po .score { gap: .55rem; min-width: 7rem; }
   .po .rail { width: auto; }
-  .outcome { display: flex; flex-direction: column; gap: .7rem; }
+  .outcome { gap: .45rem .65rem; align-items: start; }
+  .outcome .result { grid-column: 2; }
   .outcome .rail { max-width: 40vw; }
   .breakdown table, .breakdown tbody, .breakdown tfoot, .breakdown tr { display: block; }
   .breakdown thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -216,6 +220,36 @@ tfoot, .equation { background: var(--lavender); color: var(--deep); font-weight:
   .breakdown tr { padding: .55rem 0; border-bottom: var(--border); }
   .breakdown tfoot > tr > * { border: none; }
   .score-path, .score-path li { gap: .3rem .5rem; font-size: var(--xs); }
+}
+
+@media screen {
+  .student-workspace .section-title, .student-workspace .report h2 { margin: 1.15rem 0 .6rem; font-size: var(--title); }
+  .student-workspace .outcome-list > li { padding-block: .7rem; }
+  .student-workspace .report .data { min-width: 0; }
+  .student-workspace .report :is(th, td) { padding: .5rem .75rem; }
+  .student-workspace .report .panel-top { padding-block: .7rem; }
+  .student-workspace .report .note { padding: .65rem .9rem; }
+  .student-workspace .report .data .rail { width: clamp(4rem, 9vw, 8rem); }
+  .student-workspace .report .calculation-body { margin-top: .5rem; }
+  .student-workspace .report .breakdown { margin-block: .65rem; }
+  .student-workspace .report .equation { padding: .6rem .75rem; }
+}
+@media screen and (max-width: 44rem) {
+  .student-workspace .report .data .rail { display: none; }
+  .student-workspace .report :is(th, td) { padding: .45rem .4rem; }
+  .student-workspace .report .data thead th { overflow-wrap: normal; font-size: var(--xs); }
+  .student-workspace .report .data th:first-child { width: auto; }
+  .student-workspace .report .data td:last-child { white-space: nowrap; }
+  .student-workspace .report .data.outcomes th:first-child { width: 48%; }
+  .student-workspace .report .data.outcomes .badge { margin-top: .3rem; }
+  .student-workspace .dashboard .course-title { display: grid; grid-template-columns: auto 1fr auto; }
+  .student-workspace .dashboard .course-title h3 { font-size: var(--sm); }
+  .student-workspace .dashboard .heading { gap: .45rem; }
+  .student-workspace .dashboard .filter { gap: .45rem; }
+  .student-workspace .explainer .filter label { flex-basis: 100%; }
+  .student-workspace .explainer .filter select { flex-basis: 8rem; }
+  .student-workspace .report .actions { gap: .4rem; }
+  .student-workspace .report .actions :is(a, button) { padding-inline: .6rem; font-size: var(--xs); }
 }
 
 /* Relationships, grade entry and file import */

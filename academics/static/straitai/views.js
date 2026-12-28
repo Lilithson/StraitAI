@@ -106,6 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const status = node("span","fine");
     status.setAttribute("role","status");
     const expand = action("Expand",()=>panel.requestFullscreen().catch(()=>{status.textContent="Fullscreen unavailable.";}));
+    const studentView = source.closest(".dashboard");
     const choices = [outcome?"List":"Table","Cards","Chart","Heatmap"];
     if (outcome) choices.push("Radar");
     if (view==="assessments") choices.push("Weights");
@@ -118,17 +119,25 @@ document.addEventListener("DOMContentLoaded", () => {
       if (roster) status.textContent = selected.length + " selected · " + visible.length + " visible";
       source.classList.toggle("visual-source", !original);
       panel.hidden = original;
-      expand.hidden = original || !document.fullscreenEnabled;
+      const fullscreen = document.fullscreenElement === panel;
+      expand.hidden = original || !document.fullscreenEnabled || fullscreen;
       for (const b of modes.children) b.setAttribute("aria-pressed", b.textContent === mode);
       panel.replaceChildren();
       if (original) return;
       const radar = mode==="Radar", weights = mode==="Weights";
       const missing = items.filter(d=>d.value===null);
       const plotted = radar ? items.filter(d=>d.value!==null) : items;
-      panel.append(node("h3",null,source.dataset.title));
+      const heading = node("h3", null, source.dataset.title);
+      if (studentView) {
+        const titleRow = node("div", "heading");
+        titleRow.append(heading, fullscreen ? action("Close", () => document.exitFullscreen()) : expand);
+        panel.append(titleRow);
+      } else {
+        panel.append(heading);
+      }
       if (!items.length) { panel.append(node("p","muted","No matching records."));return; }
       let legend = "Scores out of 100. Missing scores have no bar.";
-      if (mode==="Heatmap") legend="0–100 · Stronger shading indicates a higher score. Missing scores are unshaded.";
+      if (mode==="Heatmap") legend="Darker cells indicate higher scores. Missing scores are unshaded.";
       if (target && (mode==="Chart" || mode==="Cards")) legend+=" Vertical line at the selected target of "+target+".";
       if (weights) legend="Relative assessment weights in course grade units. Slice sizes show their share of the listed weights.";
       if (radar) legend="Rings mark 25, 50, 75 and 100. Only scored outcomes have axes. Unavailable: "+missing.length+".";
@@ -169,7 +178,10 @@ document.addEventListener("DOMContentLoaded", () => {
           } else rail.classList.add("unknown");
           li.append(rail);
         }
-        if (mode==="Heatmap" && d.value!==null) li.style.setProperty("--level",6+d.value*.62+"%");
+        if (mode==="Heatmap") {
+          li.classList.toggle("unscored", d.value === null);
+          if (d.value !== null) li.style.setProperty("--level", 6 + d.value * .62 + "%");
+        }
         const amount=weights ? d.weight+" units" : d.text;
         li.append(node("strong","visual-value",amount));
         const link=d.row.querySelector(".edit-link, .lo-row a, .po a");
@@ -178,6 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
         li.title=note;
         function highlight(on) {
           if(polar && d.point) d.point.classList.toggle("highlight",on);
+          if (studentView && !d.info) return;
           tooltip.replaceChildren(node("span",null,note));
           tooltip.hidden=!on;
         }
@@ -191,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       layout.append(list);
       panel.append(layout);
-      if (document.fullscreenElement===panel) panel.prepend(action("Close",()=>document.exitFullscreen()));
+      if (fullscreen && !studentView) panel.prepend(action("Close",()=>document.exitFullscreen()));
     }
     function select(name) { mode=name;render(); }
     for(const choice of choices) modes.append(action(choice,()=>select(choice)));
@@ -247,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("pageshow",update);
       }
     }
-    bar.append(expand);
+    if (!studentView) bar.append(expand);
     document.addEventListener("fullscreenchange",()=>{if(!panel.hidden) render();});
     select(choices[0]);
   }
