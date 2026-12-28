@@ -9,6 +9,16 @@ class Unavailable(Exception):
     pass
 
 
+UNVERIFIED = ("StraitAI could not verify a figure or citation in the AI reply. "
+              "This attempt counted toward your limit. Check your report for official results.")
+
+
+class UnverifiedReply(Unavailable):
+    def __init__(self, reason):
+        super().__init__(UNVERIFIED)
+        self.reason = reason
+
+
 def disabled_reason():
     if not settings.AI_ENABLED:
         return "The academic assistant is turned off."
@@ -21,10 +31,10 @@ def disabled_reason():
 
 ROLES = {
     "student": """Explain the student's own results. PO scores cover all enrolled terms,
-even in a course view. Personal PO keys look like [PO1]. Only selected LO links are shown.
+even in a course view. Personal PO keys look like PO1. Only selected LO links are shown.
 For a study plan use short phases with a priority, practice task and self-check grounded in the available outcomes.""",
     "instructor": """Discuss only offering-level aggregates. Each PO is specific to its offering.
-Use offering-qualified PO keys such as [C1.PO1]. Averages exclude missing scores.
+Use offering-qualified PO keys such as C1.PO1. Averages exclude missing scores.
 Suppressed means too few recorded scores to disclose.
 Never infer individuals. Address coverage and mapping gaps before suggesting concrete
 teaching, assessment and follow-up checks. Never infer historical trends.""",
@@ -38,14 +48,40 @@ course topics or results. State gaps explicitly. Zero is recorded, null is unava
 uses only available inputs, unmapped means no input links. Assessment weights differ from
 LO input mapping weights. Missing grades do not establish missing submissions.
 Use concise plain text, short paragraphs or dash bullets. Separate observations from suggestions.
-Use only exact keys present in current facts, enclosed in square brackets. For example,
-if these keys exist, write "Review [C1.LO1] alongside [C1.A1]." Use the citation IN PLACE
-of a name, grade, percentage, count or weight. Never repeat the value or spell it out.
-Do not include digits outside citations. Use at most 32 citations.
+Return a JSON object with a parts array. Each part is a plain-text string or an object
+with a ref field containing an exact key from facts. StraitAI joins the parts verbatim,
+so include spaces, punctuation and line breaks in the text parts. For example, if
+the keys exist: {"parts":["Review ",{"ref":"C1.LO1"}," alongside ",{"ref":"C1.A1"},"."]}
+Use references in place of labels and academic figures. Never repeat the values or
+spell them out. Use dash bullets and avoid digits or square brackets in prose.
+Use at most 32 references.
 C is a course, A an assessment. Both assessment and PO links point to LOs with mapping
 weights. Cite both endpoints together to show the weight. An empty link set in a focused
 question can reflect filtering. The application fills in labels, scores, coverage and weights.
 If information is unavailable, explain what would be needed instead."""
+
+
+def parse_reply(raw, facts):
+    if not raw or len(raw) > 32000:
+        raise UnverifiedReply("invalid_structure")
+    try:
+        data = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise UnverifiedReply("invalid_structure") from None
+    if not isinstance(data, dict) or set(data) != {"parts"} or not isinstance(data["parts"], list):
+        raise UnverifiedReply("invalid_structure")
+    parts = []
+    for part in data["parts"]:
+        if isinstance(part, str):
+            parts.append(part)
+        elif isinstance(part, dict) and set(part) == {"ref"} and isinstance(part["ref"], str):
+            key = part["ref"]
+            if key not in facts:
+                raise UnverifiedReply("unknown_reference")
+            parts.append(f"[{key}]")
+        else:
+            raise UnverifiedReply("invalid_structure")
+    return "".join(parts)
 
 
 def generate(role, facts, history, question):
@@ -59,6 +95,24 @@ def generate(role, facts, history, question):
     config = types.GenerateContentConfig(
         system_instruction=f"{RULES}\n{ROLES[role]}",
         max_output_tokens=settings.AI_MAX_OUTPUT_TOKENS,
+        response_mime_type="application/json",
+        response_json_schema={
+            "type": "object",
+            "required": ["parts"],
+            "properties": {
+                "parts": {
+                    "type": "array",
+                    "items": {"anyOf": [
+                        {"type": "string"},
+                        {
+                            "type": "object",
+                            "required": ["ref"],
+                            "properties": {"ref": {"type": "string", "enum": list(facts)}},
+                        },
+                    ]},
+                },
+            },
+        },
         automatic_continuation=False,
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
@@ -70,7 +124,7 @@ def generate(role, facts, history, question):
             )
             if not response.candidates or response.candidates[0].finish_reason != types.FinishReason.STOP:
                 raise Unavailable("The reply was incomplete. Please ask a shorter question.")
-            return response.text
+            return parse_reply(response.text, facts)
     except errors.APIError as error:
         if error.code == 429:
             raise Unavailable("Gemini's quota is exhausted. Please try later.") from None
