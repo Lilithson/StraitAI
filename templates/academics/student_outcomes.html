@@ -11,12 +11,13 @@
   </div>
   <div class="panel explainer">
     {% include "shared/path.html" %}
-    <p class="muted">Expand the calculation to trace each score. Missing inputs are excluded from both totals. Zero counts. Calculations use full precision before display rounding.</p>
-  </div>
-  <div class="panel filters controls" id="trace" hidden>
-    <div><label for="trace-score">Explore a score</label><select id="trace-score"><option value="">All outcomes</option></select></div>
-    <button class="secondary" type="button">Reset</button>
-    <output class="fine"></output>
+    <div class="filter controls" id="trace" hidden>
+      <label for="trace-score">Explore a score</label>
+      <select id="trace-score"><option value="">All outcomes</option></select>
+      <button class="secondary" type="button">Reset</button>
+      <output class="fine"></output>
+    </div>
+    <p class="muted">Missing inputs are excluded from both totals. Zero counts. Calculations use full precision before display rounding.</p>
   </div>
   <script defer src="{% static 'straitai/explain.js' %}"></script>
   <h2 id="program-outcomes" class="section-title">Program outcomes</h2>

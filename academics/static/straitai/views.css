@@ -40,14 +40,14 @@
   .graphic-list:is(.cards,.heatmap) .visual-item { display: flex; flex-direction: column; align-items: start; justify-content: space-between; border: var(--border); border-radius: var(--small-radius); padding: 1rem; }
   .visual-item .track { width: 100%; }
   :is(.cards,.heatmap) .visual-value { font-size: 1.13rem; text-align: left; }
-  .heatmap li, .heat td:has(a) { background: color-mix(in srgb,var(--periwinkle) var(--level,0%),var(--paper)); }
+  .heat td:has(a) { background: color-mix(in srgb,var(--periwinkle) var(--level,0%),var(--paper)); }
   .heatmap li { background: color-mix(in srgb,var(--periwinkle) calc(var(--level,0%) * .52),var(--paper)); }
   .heatmap .visual-name small { color: var(--ink); }
   .visual .tip { position: sticky; top: .2rem; z-index: 2; height: 0; margin: 0; overflow: visible; }
   .visual .tip span { position: absolute; right: 0; bottom: .25rem; max-width: 35rem; border: var(--border); background: var(--ink); color: var(--paper); padding: .5rem .75rem; border-radius: .55rem; pointer-events: none; }
   .visual-body.with-plot { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); align-items: center; gap: 1rem; }
   .weights li,.radar li { grid-template-columns: minmax(0,1fr) auto; }
-  .polar { display: block; width: min(100%,21rem); margin: auto; overflow: visible; }
+  .polar { display: block; width: min(100%,21rem); height: auto; aspect-ratio: 1; margin: auto; }
   .polar text { font-size: 12px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
   .grid-line { stroke: var(--edge); fill: none; }
   .outline { stroke: var(--indigo); stroke-width: 1.8; fill: var(--periwinkle); fill-opacity: .18; }
@@ -74,6 +74,54 @@
   .appearance { font-size: .82rem; }
 }
 @media print { .visual-tools,.visual,.appearance,.compare {display:none !important;} }
+
+@media screen {
+  .dashboard .visual-tools { padding: .45rem var(--pad); gap: .35rem; }
+  .dashboard .modes { flex: 1; min-width: 0; gap: .1rem; padding: .15rem; }
+  .dashboard .modes button { flex: 1 1 auto; padding-inline: .35rem; }
+  .dashboard .visual { container-type: inline-size; padding-block: .75rem; }
+  .dashboard .visual h3 { font-size: var(--sm); }
+  .dashboard .visual .heading { gap: .4rem; }
+  .dashboard .visual .heading h3 { flex: 1; }
+  .dashboard .visual .heading + p { margin-top: .2rem; }
+  .dashboard .visual .heading button { padding-inline: .45rem; }
+  .dashboard .visual-body { margin-top: .6rem; }
+  .dashboard .visual-item { padding: .45rem .25rem; gap: .5rem; min-width: 0; }
+  .dashboard .visual-value { min-width: 0; font-size: var(--sm); }
+  .dashboard .chart .visual-item { grid-template-columns: minmax(0, 1fr) minmax(4rem, 1.8fr) 5.5rem; }
+  .dashboard .chart .track { grid-row: auto; grid-column: auto; height: .5rem; }
+  .dashboard .chart .track.unknown { height: 0; }
+  .dashboard .visual-item:last-child { border-bottom: 0; }
+  .dashboard .graphic-list:is(.cards, .heatmap) { gap: .45rem; }
+  .dashboard .graphic-list.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .dashboard .graphic-list.heatmap { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
+  .dashboard .graphic-list:is(.cards, .heatmap) .visual-item { padding: .6rem; }
+  .dashboard .graphic-list.heatmap .visual-item { gap: .25rem; }
+  .dashboard .heatmap .visual-value { font-size: 1rem; }
+  .dashboard .heatmap .unscored .visual-value { color: var(--muted); font-size: var(--xs); }
+  .dashboard .heatmap .visual-item:hover, .dashboard .heatmap .visual-item:focus { border-color: var(--indigo); }
+  .dashboard .visual-body.with-plot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .65rem; }
+  .dashboard .polar { width: min(100%, 16rem); }
+  .dashboard .visual .tip { top: 3.5rem; }
+  .dashboard .visual .tip span { top: .25rem; bottom: auto; max-width: 100%; }
+  .dashboard .visual:fullscreen { padding: 1.5rem; }
+  .dashboard .visual:fullscreen .polar { width: min(100%, 28rem); }
+}
+@container (max-width: 24rem) {
+  .dashboard .chart .visual-item { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; }
+  .dashboard .chart .track { grid-column: 1 / -1; grid-row: 2; }
+  .dashboard .visual-body.with-plot { grid-template-columns: minmax(0, 1fr); }
+  .dashboard .polar { width: min(100%, 12rem); }
+}
+@media screen and (max-width: 44rem) {
+  .dashboard .visual-tools { padding-inline: .5rem; }
+  .dashboard .visual-tools button { padding-inline: .25rem; font-size: var(--xs); }
+  .dashboard .modes { flex-wrap: nowrap; }
+  .dashboard .polar text { font-size: 16px; }
+}
+@media screen and (max-width: 23rem) {
+  .dashboard .visual-tools .modes button { padding-inline: .15rem; }
+}
 
 .coverage,.edges,.po-nodes,.flow-grid { display: grid; gap: .75rem; margin-block: 1rem; }
 .coverage { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
