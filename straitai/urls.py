@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 
 from academic_import.views import bulk_import
 from academics import audit, calendar_views, insights, notification_views, reservation_views, views
@@ -10,6 +10,7 @@ from reports.department import department_report
 from reports.evidence import database_evidence
 
 urlpatterns = [
+    path("assistant/", include("assistant.urls")),
     path("accounts/login/", views.RoleLoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(next_page="login"), name="logout"),
     path("", views.home, name="home"),

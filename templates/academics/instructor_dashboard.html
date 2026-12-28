@@ -48,4 +48,10 @@
       <p class="panel empty">No assigned courses. Contact your department head about course assignments.</p>
     {% endfor %}
   </div>
+  {% include "assistant/panel.html" with role="instructor" %}
+{% endblock %}
+{% block page_styles %}
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'assistant/panel.css' %}">
+  <script src="{% static 'assistant/panel.js' %}" defer></script>
 {% endblock %}

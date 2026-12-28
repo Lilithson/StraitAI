@@ -49,14 +49,19 @@ def summarize(label, scores, student_count, partial=0):
 
 def course_scores(offering):
     grades = report_rosters([offering], offering.course.department_id)[offering.pk]
-    student_count = len(grades)
-    assessments = [
-        summarize(assessment.title, (student.get(assessment.pk) for student in grades.values()), student_count)
-        for assessment in offering.assessments.all()
-    ]
     outcomes = offering.learning_outcomes.prefetch_related(
         "assessment_mappings", "program_mappings__program_outcome"
     )
+    return summarize_course(offering.assessments.all(), outcomes, grades)
+
+
+def summarize_course(assessments, outcomes, grades):
+    """Share the course report calculation with callers that batch-load offerings."""
+    student_count = len(grades)
+    assessments = [
+        summarize(assessment.title, (student.get(assessment.pk) for student in grades.values()), student_count)
+        for assessment in assessments
+    ]
     learning = []
     contributions = defaultdict(lambda: defaultdict(list))
     for outcome in outcomes:

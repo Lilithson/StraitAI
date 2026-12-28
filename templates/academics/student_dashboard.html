@@ -98,4 +98,10 @@
       </div>
     </section>
   </div>
+  {% include "assistant/panel.html" with role="student" %}
+{% endblock %}
+{% block page_styles %}
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'assistant/panel.css' %}">
+  <script src="{% static 'assistant/panel.js' %}" defer></script>
 {% endblock %}
