@@ -31,21 +31,30 @@
         <div class="calendar-grid">
           <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
           {% for week in weeks %}
-            {% for date, items in week %}
-              <a class="calendar-day{% if date.month != month.month %} outside{% endif %}" href="?month={{ date|date:'Y-m-d' }}&amp;day={{ date|date:'Y-m-d' }}#agenda"
-                 aria-label="{{ date|date:'l, F j, Y' }} · {{ items|length }} event{{ items|length|pluralize }}"{% if date == day %} aria-current="true"{% endif %}>
-                <span class="day-number{% if date == today %} today{% endif %}">{{ date.day }}</span>
-                {% for item in items|slice:":2" %}
-                  <span class="calendar-chip{% if item.offering %} exam{% endif %}">{% if item.offering %}{{ item.offering.course.code }} {% endif %}{{ item.title }}</span>
-                {% endfor %}
-                {% if items|length > 2 %}<span class="fine">+{{ items|length|add:"-2" }} more</span>{% endif %}
-              </a>
-            {% endfor %}
+            <div class="calendar-week" style="--rows: {{ week.rows }}">
+              {% for date, items in week.days %}
+                <a class="calendar-day{% if date.month != month.month %} outside{% endif %}" style="grid-column: {{ forloop.counter }}" href="?month={{ date|date:'Y-m-d' }}&amp;day={{ date|date:'Y-m-d' }}#agenda"
+                   aria-label="{{ date|date:'l, F j, Y' }} · {{ items|length }} event{{ items|length|pluralize }}{% for item in items %} · {% if item.offering %}{{ item.offering.course.code }} {% endif %}{{ item.title }}{% endfor %}"{% if date == day %} aria-current="true"{% endif %}>
+                  <span class="day-number{% if date == today %} today{% endif %}">{{ date.day }}</span>
+                </a>
+              {% endfor %}
+              {% for band in week.bands %}
+                <span class="calendar-band color-{{ band.item.color }}{% if band.starts %} starts{% endif %}{% if band.ends %} ends{% endif %}"
+                      style="grid-column: {{ band.first }} / {{ band.last|add:1 }}; grid-row: {{ band.item.lane|add:2 }}" aria-hidden="true">
+                  {% if band.starts %}
+                    <span>{% if band.item.offering %}{{ band.item.offering.course.code }} {% endif %}{{ band.item.title }}</span>
+                  {% endif %}
+                  {% if band.ends and band.item.start_date != band.item.end_date %}
+                    <span class="band-end">{% if not band.starts %}{{ band.item.title }} · {% endif %}Ends</span>
+                  {% endif %}
+                </span>
+              {% endfor %}
+            </div>
           {% endfor %}
         </div>
         <div class="calendar-key muted">
-          <span class="calendar-chip"></span> Academic event
-          <span class="calendar-chip exam"></span> Exam
+          <span class="calendar-swatch color-0"></span> Academic event
+          <span class="calendar-swatch color-exam"></span> Exam
         </div>
       </section>
       <section class="panel flush calendar-agenda" id="agenda">
