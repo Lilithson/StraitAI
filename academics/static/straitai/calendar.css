@@ -93,7 +93,9 @@
   border-radius: .2rem;
   background: var(--accent);
 }
-.calendar-key .color-exam { margin-left: 1rem; }
+.calendar-key { flex-wrap: wrap; gap: .5rem 1rem; }
+.color-office { --accent: light-dark(#0966bc, #72bcff); --tone: light-dark(#124e88, #b6dcff); }
+.calendar-band.color-office { border-block: 1px dashed var(--accent); }
 .calendar-entry {
   display: grid;
   grid-template-columns: 5.3rem minmax(0, 1fr);
@@ -131,3 +133,20 @@
   .calendar-toolbar { padding-inline: .75rem; }
   .calendar-toolbar .button { padding-inline: .5rem; }
 }
+
+/* Office hours */
+.slot-review { margin-block: 1.25rem; padding: 1rem; border-radius: var(--small-radius); background: var(--subtle); }
+.slot-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
+.slot-picker legend { color: var(--ink); font-weight: 600; font-size: var(--sm); }
+.slot-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: .55rem; margin-top: .6rem; }
+.slot-options label { position: relative; margin: 0; cursor: pointer; }
+.slot-options span { display: block; padding: .6rem; border: 1px solid var(--edge); border-radius: var(--small-radius); text-align: center; }
+.slot-options input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.slot-options label:hover span { background: var(--lavender); }
+.slot-options input:checked + span { background: var(--indigo); color: var(--paper); }
+.slot-options input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.reservation.entry .actions { margin-top: 0; }
+.reservation .inline { flex-wrap: wrap; }
+.reservation summary { color: var(--danger); padding: .6rem; }
+.reservation details button { background: var(--danger); border-color: var(--danger); }
+.reservation:target { background: var(--hover); }

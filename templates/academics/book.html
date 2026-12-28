@@ -1,0 +1,48 @@
+{% extends workspace %}
+{% load static %}
+{% block title %}Book Office Hours | StraitAI{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'straitai/calendar.css' %}">{% endblock %}
+{% block content %}
+  <section class="panel calendar-editor">
+    <a class="inline" href="{% url 'calendar' %}">{% include "shared/icon.html" with name="back" %}Calendar</a>
+    <h1>Book Office Hours</h1>
+    <p class="muted">30 minutes · Weekdays · {{ zone }}</p>
+    {% if not has_instructors %}
+      <p class="alert">No instructors are available for your enrolled courses.</p>
+    {% elif form %}
+      <div class="heading slot-review">
+        <div>
+          <strong>{{ instructor.get_full_name|default:instructor.get_username }}</strong>
+          <p>{{ day|date:"l, F j, Y" }}</p>
+        </div>
+        <a href="{% url 'office-book' %}?selected={{ search.instructor.value }}&amp;day={{ day|date:'Y-m-d' }}">Change instructor or date</a>
+      </div>
+      <form method="post" action="{% url 'office-book' %}">
+        {% csrf_token %}
+        {{ search.instructor.as_hidden }}{{ search.day.as_hidden }}
+        {{ form.non_field_errors }}{{ form.slot.errors }}
+        {% if slots %}
+          <fieldset class="slot-picker">
+            <legend>Available start times</legend>
+            <div class="slot-options">
+              {% for option in form.slot %}
+                <label>{{ option.tag }}<span>{{ option.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {{ form.topic.label_tag }}{{ form.topic }}{{ form.topic.errors }}
+          <p class="helptext">Your meeting will appear on both calendars after approval.</p>
+          <div class="actions"><button>Send request</button><a class="button secondary" href="{% url 'office-hours' %}">My reservations</a></div>
+        {% else %}
+          <p class="alert">No times are available. Choose another date or instructor.</p>
+        {% endif %}
+      </form>
+    {% else %}
+      <form method="get">
+        {{ search.as_p }}
+        <p class="helptext">Choose a weekday within the next 30 days. Times run from 09:00 to 12:00 and 13:00 to 16:00.</p>
+        <div class="actions"><button>Show available times {% include "shared/icon.html" with name="arrow" %}</button></div>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

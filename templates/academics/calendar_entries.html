@@ -7,10 +7,16 @@
       </div>
       <div>
         {% if view == "month" %}<span class="calendar-swatch color-{{ item.color }}" aria-hidden="true"></span>{% endif %}
-        {% if item.pk %}<a href="{% url 'calendar-detail' item.pk %}">{{ item.title }}</a>{% else %}<strong>{{ item.title }}</strong>{% endif %}
-        {% if item.offering %}<p>{{ item.offering.course.code }} · {{ item.offering.course.title }}</p>{% endif %}
-        <p class="muted">{% if item.start_time %}{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }} · {% endif %}{{ item.location|default:item.term.name }}</p>
-        {% if item.department and departments|length > 1 %}<span class="fine muted">{{ item.department.name }}</span>{% endif %}
+        {% if item.reservation %}
+          <a href="{% url 'office-hours' %}#reservation-{{ item.reservation.pk }}">Office Hours · {{ item.counterpart }}</a>
+          <p>{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}</p>
+          {% if item.reservation.topic %}<p class="muted">{{ item.reservation.topic }}</p>{% endif %}
+        {% else %}
+          {% if item.pk %}<a href="{% url 'calendar-detail' item.pk %}">{{ item.title }}</a>{% else %}<strong>{{ item.title }}</strong>{% endif %}
+          {% if item.offering %}<p>{{ item.offering.course.code }} · {{ item.offering.course.title }}</p>{% endif %}
+          <p class="muted">{% if item.start_time %}{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }} · {% endif %}{{ item.location|default:item.term.name }}</p>
+          {% if item.department and departments|length > 1 %}<span class="fine muted">{{ item.department.name }}</span>{% endif %}
+        {% endif %}
       </div>
     </li>
   {% empty %}

@@ -1,0 +1,41 @@
+{% extends workspace %}
+{% block title %}Notifications | StraitAI{% endblock %}
+{% block content %}
+  <div class="inbox">
+    <div class="page-head">
+      <h1>Notifications <span class="count">{{ unread }} unread</span></h1>
+      {% if unread %}
+        <form method="post" action="{% url 'notifications-read-all' %}">{% csrf_token %}<button>Mark all as read</button></form>
+      {% endif %}
+    </div>
+    <noscript>
+      <form method="post" action="{% url 'notification-preview' %}">
+        {% csrf_token %}<button name="refresh" value="1">Check for reminders</button>
+      </form>
+    </noscript>
+    <ul class="panel flush">
+      {% for notice in notices %}
+        <li class="entry heading notice{% if not notice.read_at %} unread{% endif %}">
+          <div>
+            {% include "shared/notification_link.html" %}
+            <p class="fine">{{ notice.created_at|date:"M j, Y · H:i" }} · {% if notice.read_at %}Read{% else %}Unread{% endif %}</p>
+          </div>
+          {% if not notice.read_at %}
+            <form method="post" action="{% url 'notification-read' notice.pk %}">
+              {% csrf_token %}<button class="secondary">Mark as read<span class="sr-only"> · {{ notice.get_kind_display }}</span></button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="entry empty">No notifications yet. Reservation updates and reminders will appear here.</li>
+      {% endfor %}
+    </ul>
+    {% if notices.has_other_pages %}
+      <nav class="heading section-title" aria-label="Notification pages">
+        {% if notices.has_previous %}<a href="?page={{ notices.previous_page_number }}">Newer</a>{% endif %}
+        <span>Page {{ notices.number }} of {{ notices.paginator.num_pages }}</span>
+        {% if notices.has_next %}<a href="?page={{ notices.next_page_number }}">Older</a>{% endif %}
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}

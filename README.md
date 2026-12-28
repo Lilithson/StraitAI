@@ -205,6 +205,16 @@ Department heads manage events and exams for their departments. Superusers can m
 
 Run `python manage.py seed_calendar` after `seed_demo` to load seven academic events and four exams for Fall 2026. The command also works with an existing demo database after migration.
 
+### Office hours and notifications
+
+Students open **Calendar → Book Office Hours** to choose an active instructor from their enrolled offerings. Slots last 30 minutes on weekdays, 09:00–12:00 and 13:00–16:00 in the configured time zone. Booking is open through 30 calendar days ahead. Pending requests hold the slot for both participants. Instructors use **Office Hours** to approve or reject requests. Only approved meetings appear in the participants’ month views and agendas.
+
+Students may cancel pending requests. Either participant may cancel a future approved meeting. Rejection and cancellation release the slot. At the meeting start, unanswered requests become read-only history, labelled **Pending · Expired**. They cannot be approved.
+
+The bell opens a private preview and links to **Notifications**. Request, decision and cancellation notices are saved with the reservation change. Loading authenticated navigation checks reminders for the signed-in user through a CSRF-protected POST. Without JavaScript, use **Check for reminders** in Notifications. Exams use calendar visibility and trigger 7 and 1 calendar days before the exam. Approved meetings trigger 1 day before for both participants. Rescheduling hides outdated exam reminders, and cancellation hides meeting reminders.
+
+Run `python manage.py generate_reminders` to check all eligible users for the current local date. Repeated runs are safe. There is no background delivery or catch-up. A reminder window can be missed if neither the participant nor the command triggers a check that day.
+
 ## Academic catalog
 
 Create the Computer Engineering department with code `CSE` through Django admin. The official catalog uses the department code and outcome number together as the unique identifier, such as CSE PO 1. Run the import with:
