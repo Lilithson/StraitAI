@@ -1,0 +1,22 @@
+{
+  "tables": {
+    "academics_department": 1,
+    "academics_academicterm": 2,
+    "academics_programoutcome": 11,
+    "academics_instructorprofile": 1,
+    "academics_course": 3,
+    "academics_courseoffering": 3,
+    "academics_learningoutcome": 3,
+    "academics_lopomapping": 4,
+    "academics_assessment": 3,
+    "academics_assessmentlomapping": 5,
+    "academics_studentprofile": 2,
+    "academics_enrollment": 4,
+    "academics_grade": 4,
+    "academics_gradechange": 3
+  },
+  "foreign_keys": 20,
+  "digest": "16f78ecef3bb27f99459a9f5d36852e99cabea766daa640697fc78ebb1ba0f51",
+  "archive_bytes": 99007,
+  "verified": true
+}

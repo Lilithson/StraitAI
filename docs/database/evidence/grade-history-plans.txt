@@ -1,0 +1,42 @@
+Postgres 160012 grades 27000 history 27000
+before median ms 0.8835 range 0.872 0.923
+Limit  (cost=942.36..942.37 rows=1 width=1859) (actual time=0.912..0.912 rows=1 loops=1)
+  Buffers: shared hit=401
+  ->  Sort  (cost=942.36..942.37 rows=1 width=1859) (actual time=0.912..0.912 rows=1 loops=1)
+        Sort Key: academics_gradechange.changed_at DESC, academics_gradechange.id DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=401
+        ->  Nested Loop Left Join  (cost=0.00..942.35 rows=1 width=1859) (actual time=0.145..0.912 rows=1 loops=1)
+              Join Filter: (academics_gradechange.actor_id = auth_user.id)
+              Rows Removed by Join Filter: 1002
+              Buffers: shared hit=401
+              ->  Seq Scan on academics_gradechange  (cost=0.00..926.00 rows=1 width=92) (actual time=0.095..0.861 rows=1 loops=1)
+                    Filter: ((assessment_id = 33) AND (enrollment_id = 11000) AND (offering_id = 11) AND (student_id = 2000))
+                    Rows Removed by Filter: 26999
+                    Buffers: shared hit=386
+              ->  Seq Scan on auth_user  (cost=0.00..15.60 rows=60 width=1767) (actual time=0.001..0.020 rows=1002 loops=1)
+                    Buffers: shared hit=15
+Planning Time: 0.023 ms
+Execution Time: 0.916 ms
+bytes 1351680
+candidate median ms 0.057 range 0.056 0.072
+Limit  (cost=24.17..24.17 rows=1 width=1859) (actual time=0.052..0.052 rows=1 loops=1)
+  Buffers: shared hit=18
+  ->  Sort  (cost=24.17..24.17 rows=1 width=1859) (actual time=0.052..0.052 rows=1 loops=1)
+        Sort Key: academics_gradechange.changed_at DESC, academics_gradechange.id DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=18
+        ->  Hash Right Join  (cost=8.32..24.16 rows=1 width=1859) (actual time=0.050..0.052 rows=1 loops=1)
+              Hash Cond: (auth_user.id = academics_gradechange.actor_id)
+              Buffers: shared hit=18
+              ->  Seq Scan on auth_user  (cost=0.00..15.60 rows=60 width=1767) (actual time=0.001..0.026 rows=1002 loops=1)
+                    Buffers: shared hit=15
+              ->  Hash  (cost=8.31..8.31 rows=1 width=92) (actual time=0.001..0.001 rows=1 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=3
+                    ->  Index Scan using grade_event_lookup on academics_gradechange  (cost=0.29..8.31 rows=1 width=92) (actual time=0.001..0.001 rows=1 loops=1)
+                          Index Cond: ((enrollment_id = 11000) AND (assessment_id = 33))
+                          Filter: ((offering_id = 11) AND (student_id = 2000))
+                          Buffers: shared hit=3
+Planning Time: 0.025 ms
+Execution Time: 0.057 ms

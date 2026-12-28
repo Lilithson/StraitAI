@@ -10,6 +10,7 @@ from django.views.decorators.http import require_safe
 from academics.models import CourseOffering
 from outcomes.services import learning_score, program_score
 
+from .exports import course_rows, download
 from .queries import report_rosters
 
 
@@ -104,4 +105,6 @@ def course_report(request, offering_id):
     context.update(selection)
     offering = selection["offering"]
     context.update(course_scores(offering))
+    if request.GET.get("export") == "csv":
+        return download(f"course-{offering.pk}-{selection['section']}", course_rows(context))
     return render(request, "reports/course.html", context)

@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from academics.audit import grade_write
+from academics.insights import CourseGraph
 from academics.forms import (
     AssessmentForm, AssessmentLOMappingForm, GradeForm, LearningOutcomeForm, LOPOMappingForm,
 )
@@ -16,6 +18,7 @@ from academics.models import (
     LOPOMapping, StudentProfile,
 )
 from outcomes.services import learning_score, student_scores
+from reports.exports import download, student_rows
 
 
 class RoleLoginView(LoginView):
@@ -116,9 +119,12 @@ def student_report(request, user_id):
         raise Http404
     student = get_object_or_404(StudentProfile.objects.select_related("department"), user=request.user)
     learning_scores, program_scores = student_scores(student, include_breakdown=True)
+    enrollments = student_enrollments(student)
+    if request.GET.get("export") == "csv":
+        return download("student-all-terms", student_rows(enrollments, learning_scores, program_scores))
     return render(request, "reports/student.html", {
         "student": student,
-        "enrollments": student_enrollments(student),
+        "enrollments": enrollments,
         "learning_scores": learning_scores,
         "program_scores": program_scores,
     })
@@ -140,7 +146,13 @@ def instructor_dashboard(request):
     offerings = CourseOffering.objects.filter(instructor__user=request.user).select_related(
         "course", "term"
     )
-    return render(request, "academics/instructor_dashboard.html", {"offerings": offerings})
+    context = {"offerings": offerings}
+    if "alerts" in request.GET:
+        selected = next((o for o in offerings if str(o.pk) == request.GET["alerts"]), None)
+        if selected is None:
+            raise Http404
+        context.update(alert_course=selected, **CourseGraph(selected).diagnostics())
+    return render(request, "academics/instructor_dashboard.html", context)
 
 
 def assigned_offering(request, offering_id):
@@ -233,7 +245,8 @@ def grade_entry(request, offering_id, assessment_id, enrollment_id):
         grade = Grade(assessment=assessment, enrollment=enrollment)
     form = GradeForm(request.POST if request.method == "POST" else None, instance=grade)
     if form.is_valid():
-        form.save()
+        with grade_write(request.user, "manual"):
+            form.save()
         return redirect("assessment-grades", offering_id=offering.pk, assessment_id=assessment.pk)
     return render(
         request,

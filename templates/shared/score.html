@@ -1,7 +1,7 @@
 {% if value is None %}
   {% if grade %}<span class="badge absent" data-band="missing">Not entered</span>{% else %}<span class="no-data" data-band="missing">No data</span>{% endif %}
 {% else %}
-  <span class="score{% if compact %} compact{% endif %}" data-band="{% if value >= 90 %}violet{% elif value >= 80 %}indigo{% elif value >= 70 %}green{% elif value >= 60 %}orange{% else %}pink{% endif %}">
+  <span data-value="{{ value|floatformat:'-6u' }}" class="score{% if compact %} compact{% endif %}" data-band="{% if value >= 90 %}violet{% elif value >= 80 %}indigo{% elif value >= 70 %}green{% elif value >= 60 %}orange{% else %}pink{% endif %}">
     {% if not compact %}
       <span class="rail">
         <meter aria-hidden="true" min="0" max="100" value="{{ value|floatformat:'-2u' }}"></meter>
