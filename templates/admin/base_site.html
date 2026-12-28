@@ -25,6 +25,7 @@
 {% endblock %}
 {% block userlinks %}
   {% if user.is_active and user.is_staff and user.is_superuser %}
+    <a href="{% url 'bulk-import' %}">Bulk import</a> /
     <a href="{% url 'database-evidence' %}">Database performance</a> /
   {% endif %}
   {{ block.super }}
