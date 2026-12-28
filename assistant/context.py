@@ -307,4 +307,7 @@ class Context:
             raise UnverifiedReply("unverified_number")
         # A model may include both the human label and its citation, e.g. LO 1 [C1.LO1].
         answer = re.sub(r"(\[[A-Z0-9.]+\])(?:[ \t]+\1)+", r"\1", answer)
-        return answer, {key: display(self.labels[key], self.facts[key], keys) for key in keys}
+        return answer, {
+            key: {"label": self.labels[key], "figure": display(self.labels[key], self.facts[key], keys)}
+            for key in keys
+        }

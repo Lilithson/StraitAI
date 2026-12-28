@@ -282,6 +282,33 @@ class AssistantTests(TestCase):
         self.assertFalse(Conversation.objects.exists())
         self.assertFalse(Attempt.objects.filter(pending=True).exists())
 
+    def test_turkish_check_in_is_answered_locally_without_spending_an_attempt(self):
+        result = self.ask(question="slm calisiyon mu")
+        self.assertEqual(result.status_code, 200)
+        data = result.json()
+        self.assertIn("Buradayım", data["messages"][1]["text"])
+        self.assertEqual(data["remaining"], 10)
+        english = self.ask(question="Can you help me?").json()
+        self.assertIn("I’m here", english["messages"][1]["text"])
+        self.assertEqual(english["remaining"], 10)
+        self.generate.assert_not_called()
+        self.assertFalse(Attempt.objects.exists())
+
+    def test_cited_figures_are_available_separately_from_reading_text(self):
+        self.generate.return_value = "Start with [C1.LO1]. Then practice [C1.LO1] again."
+        result = self.ask(question="Which outcomes should I prioritize?")
+        self.assertEqual(result.status_code, 200)
+        data = result.json()
+        message = data["messages"][1]
+        self.assertEqual(message["reading_text"], "Start with LO 1. Then practice LO 1 again.")
+        self.assertEqual(len(message["figures"]), 1)
+        self.assertIn("0/100", message["figures"][0])
+        saved = self.client.get(f"{self.url}{data['id']}/").json()["messages"][1]
+        self.assertEqual(saved, message)
+        Message.objects.filter(author="assistant").update(references={"C1.LO1": "LO 1 (0/100)"})
+        legacy = self.client.get(f"{self.url}{data['id']}/").json()["messages"][1]
+        self.assertIn("LO 1 (0/100)", legacy["text"])
+
     def test_instructor_summary_normalizes_identifiers_and_citations(self):
         self.client.force_login(self.teacher.user)
         self.generate.return_value = (
