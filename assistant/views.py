@@ -1,5 +1,7 @@
 import json
 import logging
+import re
+import unicodedata
 from functools import wraps
 from uuid import UUID
 
@@ -67,10 +69,41 @@ def index(request, workspace):
 
 
 def serialize(message):
-    text = message.body
-    if message.author == "assistant":
-        text = REFERENCE.sub(lambda m: message.references[m[1]], text)
-    return {"author": message.author, "text": text, "created": message.created_at}
+    data = {"author": message.author, "text": message.body, "created": message.created_at}
+    if message.author != "assistant":
+        return data
+
+    def reference(match, field):
+        value = message.references[match[1]]
+        return value[field] if isinstance(value, dict) else value
+
+    data["text"] = REFERENCE.sub(lambda m: reference(m, "figure"), message.body)
+    figures = [
+        message.references[key]["figure"]
+        for key in dict.fromkeys(REFERENCE.findall(message.body))
+        if isinstance(message.references[key], dict)
+    ]
+    if figures:
+        data["reading_text"] = REFERENCE.sub(lambda m: reference(m, "label"), message.body)
+        data["figures"] = figures
+    return data
+
+
+def check_in_reply(question):
+    normalized = unicodedata.normalize("NFKD", question.casefold().replace("ı", "i"))
+    normalized = normalized.encode("ascii", "ignore").decode("ascii")
+    normalized = " ".join(re.sub(r"[!?,.]+", " ", normalized).split())
+    if re.fullmatch(
+        r"slm|selam|merhaba|yardim eder misin|(?:(?:slm|selam|merhaba) )?calisiyo(?:n|r)? mu(?:sun)?",
+        normalized,
+    ):
+        return "Merhaba! Buradayım. Ders sonuçlarını, öğrenme çıktılarını veya çalışma planını konuşabiliriz."
+    if re.fullmatch(
+        r"hi|hello|hey|help|can you help(?: me)?|(?:(?:hi|hello|hey) )?are you (?:there|working(?: right now)?)",
+        normalized,
+    ):
+        return "Hi! I’m here. Ask me about your course results, outcomes, or what to work on next."
+    return None
 
 
 @require_http_methods(["GET", "DELETE"])
@@ -148,6 +181,10 @@ def send(request, workspace):
     chat = workspace.conversation(chat_id) if chat_id else None
     if chat and chat.offering_id != offering_id:
         raise Http404
+    check_in = check_in_reply(question)
+    if check_in:
+        pk, messages = save_exchange(workspace, chat_id, offering_id, scope, question, check_in, {})
+        return reply(workspace, id=pk, messages=messages)
     status = quota.allowance(workspace.user)
     if status["blocked"]:
         return JsonResponse({**status, "error": status["blocked"]}, status=429)
