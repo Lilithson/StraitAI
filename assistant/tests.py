@@ -280,6 +280,65 @@ class AssistantTests(TestCase):
         self.assertFalse(Conversation.objects.exists())
         self.assertFalse(Attempt.objects.filter(pending=True).exists())
 
+    def test_instructor_summary_normalizes_identifiers_and_citations(self):
+        self.client.force_login(self.teacher.user)
+        self.generate.return_value = (
+            "CS101 performance\n1. Review LO 1 [C1.LO1] alongside [ c1.a1 ].\n"
+            "2) Check [PO1] and [C1.LO2, C1.PO2]."
+        )
+        result = self.ask(self.staff, question="Summarize course performance.")
+        self.assertEqual(result.status_code, 200)
+        text = result.json()["messages"][1]["text"]
+        self.assertIn("CS101", text)
+        self.assertEqual(text.count("LO 1 (mean 46.6/100"), 1)
+        self.assertIn("Exam (mean 42/100", text)
+        self.assertIn("PO 1 (mean 46.6/100", text)
+        self.assertIn("PO 2 (unmapped)", text)
+        saved = Message.objects.get(author="assistant")
+        self.assertIn("[C1.PO1]", saved.body)
+        self.assertNotIn("CS101", saved.body)
+        self.assertEqual(self.client.get(f"{self.staff}{result.json()['id']}/").json()["messages"][1]["text"], text)
+        self.assertEqual(result.json()["remaining"], 9)
+        self.generate.assert_called_once()
+
+    def test_student_study_plan_and_exact_score_echo(self):
+        self.generate.return_value = (
+            "1. Review [C1.LO1] (0%).\n2. Check PO 1 with C1.A1."
+        )
+        result = self.ask(question="Build a study plan from my results.")
+        self.assertEqual(result.status_code, 200)
+        text = result.json()["messages"][1]["text"]
+        self.assertIn("LO 1 (0/100, partial", text)
+        self.assertIn("PO 1 · all terms (40/100", text)
+        self.assertNotIn("0%", text)
+
+    def test_percentage_must_match_its_own_visible_result(self):
+        self.client.force_login(self.teacher.user)
+        self.generate.return_value = "[C1.LO1]: 46.60%. Compare [C1.A1] (42%)."
+        result = self.ask(self.staff)
+        self.assertEqual(result.status_code, 200)
+        self.assertNotIn("%", Message.objects.get(author="assistant").body)
+        for text in ("[C1.LO1]: 42%", "[C1.A2] (97%)", "Pass rate: 42% [C1.A1]",
+                     "[C1.A1] (42.00001%)", "[C1.LO1] (46.6%) and 90% passed"):
+            with self.subTest(text=text):
+                self.generate.return_value = text
+                rejected = self.ask(self.staff)
+                self.assertEqual(rejected.status_code, 503)
+                self.assertIn("counted", rejected.json()["error"])
+        self.assertEqual(Attempt.objects.count(), 6)
+        self.assertEqual(Message.objects.count(), 2)
+
+    def test_reject_unknown_ambiguous_and_out_of_scope_references(self):
+        self.client.force_login(self.teacher.user)
+        for text in ("Review LO 1", "Check [PO1]", "CS999", "[C3.LO1]", "[C1.LO1, C1.A9]",
+                     "1. Mean 92% [C1.A1]", "99. Students passed.", "[C1] " * 33):
+            with self.subTest(text=text):
+                self.generate.return_value = text
+                self.assertEqual(self.ask(self.staff, offering=None).status_code, 503)
+        self.generate.return_value = "Review [C1.LO2]"
+        self.assertEqual(self.ask(self.staff, question="Explain LO 1").status_code, 503)
+        self.assertFalse(Message.objects.exists())
+
     def test_untrusted_answers_and_plain_text_rendering(self):
         for text in ["Your grade is 99", "See [C9.LO3]", None, ""]:
             self.generate.return_value = text

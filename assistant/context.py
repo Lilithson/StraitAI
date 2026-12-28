@@ -1,6 +1,9 @@
 """Build structured facts using local labels. No academic free text goes to Gemini."""
 import json
 import re
+from collections import defaultdict
+from decimal import Decimal
+from itertools import count
 
 from django.conf import settings
 from django.db.models import F, Prefetch, Q, prefetch_related_objects
@@ -74,6 +77,18 @@ def display(label, values, cited):
 
 
 REFERENCE = re.compile(r"\[([A-Z0-9.]+)\]")
+# Accept common model formatting only before resolving against the current facts.
+CITATION = re.compile(
+    r"\[([^\[\]\n]*)\]|(?<![\w.])"
+    r"((?:C[0-9]+\.)?(?:LO|PO)[ \t]*[0-9]+|C[0-9]+\.A[0-9]+|[A-Z][A-Z0-9_-]*[0-9])"
+    r"(?!\w|\.\w)", re.I
+)
+LIST_MARKER = re.compile(r"(?m)^[ \t]*([1-9][0-9]?)[.)][ \t]+(?=\S)")
+PERCENT = r"([0-9]{1,3}(?:\.[0-9]{1,4})?)[ \t]*%"
+SCORE_ECHO = re.compile(REFERENCE.pattern + rf"[ \t]*(?:\({PERCENT}\)|:[ \t]*{PERCENT})")
+UNVERIFIED = ("StraitAI could not verify a figure or citation in the AI reply. "
+              "This attempt counted toward your limit. Check your report for official results.")
+
 PRIVATE = re.compile(r"\S+@\S+|@\w+|\b\w*\d{5,}\w*\b|(?:\+?\d[ .()-]*){7,}")
 
 
@@ -246,11 +261,47 @@ class Context:
             if "links" in values:
                 values["links"] = {k: v for k, v in values["links"].items() if k in keep}
 
-    def references(self, answer):
+    def validate_reply(self, answer):
+        """Return a canonical template and its locally rendered, scoped references."""
         if not answer or not answer.strip() or len(answer) > 8000 or "\x00" in answer:
             raise Unavailable("No usable reply. Try a shorter question.")
+
+        aliases = defaultdict(set)
+        for key in self.facts:
+            aliases[key].add(key)
+            aliases[key.split(".")[-1]].add(key)
+        courses = set(self.keys.values()).intersection(self.facts)
+        for label, keys in self.aliases.items():
+            if keys & courses and re.fullmatch(r"[A-Z][A-Z0-9_-]*[0-9]", label, re.I):
+                aliases[label.upper()].update(keys & courses)
+
+        def citation(match):
+            resolved = []
+            for part in (match[1] or match[2] or "").split(","):
+                name = re.sub(r"\b(LO|PO)[ \t]+(?=[0-9])", r"\1", part.strip().upper())
+                if len(aliases[name]) != 1:
+                    raise Unavailable(UNVERIFIED)
+                resolved.append(f"[{next(iter(aliases[name]))}]")
+            return ", ".join(resolved)
+
+        def score_echo(match):
+            # Only a direct, exact echo of this citation's visible result can be
+            # replaced. A matching weight, count or another outcome's score is irrelevant.
+            fact = self.facts[match[1]]
+            score = fact.get("score", fact.get("average"))
+            if score is None or Decimal(match[2] or match[3]) != Decimal(str(score)):
+                raise Unavailable(UNVERIFIED)
+            return f"[{match[1]}]"
+
+        # Only sequential markers at the start of a line are list formatting.
+        sequence = count(1)
+        answer = LIST_MARKER.sub(lambda m: "- " if int(m[1]) == next(sequence) else m[0], answer)
+        answer = CITATION.sub(citation, answer)
+        answer = SCORE_ECHO.sub(score_echo, answer)
         matches = REFERENCE.findall(answer)
         keys = set(matches)
         if len(matches) > 32 or not keys <= self.facts.keys() or re.search(r"\d", REFERENCE.sub("", answer)):
-            raise Unavailable("The reply included unverified numbers or references. Rephrase your question.")
-        return {key: display(self.labels[key], self.facts[key], keys) for key in keys}
+            raise Unavailable(UNVERIFIED)
+        # A model may include both the human label and its citation, e.g. LO 1 [C1.LO1].
+        answer = re.sub(r"(\[[A-Z0-9.]+\])(?:[ \t]+\1)+", r"\1", answer)
+        return answer, {key: display(self.labels[key], self.facts[key], keys) for key in keys}
