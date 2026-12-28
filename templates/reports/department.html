@@ -24,6 +24,17 @@
       </div>
     </div>
     {% if not student_count %}<p class="alert pending">No students enrolled in this term.</p>{% endif %}
+    <div class="actions controls">
+      {% if course_rows is not None %}
+        <a href="{% querystring compare=None %}">Hide course comparison</a>
+      {% else %}
+        <a href="{% querystring compare='1' %}">Compare courses by program outcome</a>
+      {% endif %}
+    </div>
+    {% if course_rows is not None %}
+      <p class="muted">Each row uses only that course’s mapped learning outcomes and its own enrolled students. Department results combine each student’s inputs across courses.</p>
+      {% include "reports/course_table.html" with title="Course comparisons" rows=course_rows show_partial=True %}
+    {% endif %}
     <div class="panel report-key">
       <section class="target-chart distribution" data-distribution="department-results" data-selector="[data-result]" hidden>
         {% include "shared/ring.html" with label="Outcomes" %}

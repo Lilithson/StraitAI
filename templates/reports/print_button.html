@@ -1,1 +1,7 @@
-<button type="button" class="secondary controls" onclick="window.print()">{% include "shared/icon.html" with name="print" %}Print report</button>
+<div class="controls">
+  <div class="actions">
+    <a class="button secondary" href="{% querystring export='csv' %}">{% include "shared/icon.html" with name="report" %}Download CSV</a>
+    <button type="button" class="secondary controls" onclick="window.print()">{% include "shared/icon.html" with name="print" %}Print report</button>
+  </div>
+  <p class="fine">For a PDF, choose Save as PDF in the print dialog.</p>
+</div>

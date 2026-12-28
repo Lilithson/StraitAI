@@ -1,4 +1,5 @@
 {% extends "workspace/student.html" %}
+{% load static %}
 {% block title %}My outcomes | StraitAI{% endblock %}
 {% block content %}
   <div class="page-head">
@@ -12,6 +13,12 @@
     {% include "shared/path.html" %}
     <p class="muted">Expand the calculation to trace each score. Missing inputs are excluded from both totals. Zero counts. Calculations use full precision before display rounding.</p>
   </div>
+  <div class="panel filters controls" id="trace" hidden>
+    <div><label for="trace-score">Explore a score</label><select id="trace-score"><option value="">All outcomes</option></select></div>
+    <button class="secondary" type="button">Reset</button>
+    <output class="fine"></output>
+  </div>
+  <script defer src="{% static 'straitai/explain.js' %}"></script>
   <h2 id="program-outcomes" class="section-title">Program outcomes</h2>
   <ul class="panel flush outcome-list">
     {% for item in program_scores %}

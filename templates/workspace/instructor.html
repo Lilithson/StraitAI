@@ -23,6 +23,7 @@
           <a href="{% url 'learning-outcomes' offering.pk %}"{% if 'learning-outcome' in page %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="target" %}Learning outcomes</a>
           <a href="{% url 'program-mappings' offering.pk %}"{% if 'program-mapping' in page %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="map" %}Program outcome mappings</a>
           <a href="{% url 'course-report' offering.pk %}"{% if page == 'course-report' %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="chart" %}Course performance report</a>
+          <a href="{% url 'course-insights' offering.pk %}"{% if page == 'course-insights' or page == 'course-comparison' %} aria-current="location"{% endif %}>Course insights</a>
         </nav>
         <script src="{% static 'straitai/tabs.js' %}" defer></script>
       {% endwith %}

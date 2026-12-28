@@ -1,0 +1,20 @@
+<svg viewBox="0 0 1200 700" width="1200" height="700" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Full snapshot refresh cost</title><desc>Each refresh rebuilds all 30 assessment rows. A read only returns one offering.</desc>
+<rect width="1200" height="700" fill="#fff" rx="18"/>
+<g font-family="system-ui, sans-serif" fill="#172033">
+<text x="56" y="65" font-size="18" font-weight="700" fill="#4338ca" text-anchor="start">STRAITAI    /    POSTGRESQL 16.12</text>
+<text x="56" y="120" font-size="39" font-weight="700" fill="#172033" text-anchor="start">Full snapshot refresh cost</text>
+<text x="56" y="162" font-size="22" font-weight="450" fill="#52627a" text-anchor="start">Each refresh rebuilds all 30 assessment rows. A read only returns one offering.</text>
+<rect x="60" y="202" width="19" height="19" rx="5" fill="#4338ca"/>
+<text x="90" y="219" font-size="19" font-weight="600" fill="#172033" text-anchor="start">Blocking refresh</text>
+<text x="56" y="304" font-size="22" font-weight="650" fill="#172033" text-anchor="start">2,700 grades</text>
+<rect x="285" y="278" width="696" height="19" rx="5" fill="#eef2ff"/><rect x="285" y="278" width="138.705" height="19" rx="3" fill="#4338ca"/>
+<text x="1145" y="295" font-size="21" font-weight="600" fill="#4338ca" text-anchor="end">2.0280 ms</text>
+<text x="56" y="418" font-size="22" font-weight="650" fill="#172033" text-anchor="start">13,500 grades</text>
+<rect x="285" y="392" width="696" height="19" rx="5" fill="#eef2ff"/><rect x="285" y="392" width="366.179" height="19" rx="3" fill="#4338ca"/>
+<text x="1145" y="409" font-size="21" font-weight="600" fill="#4338ca" text-anchor="end">5.3539 ms</text>
+<text x="56" y="532" font-size="22" font-weight="650" fill="#172033" text-anchor="start">27,000 grades</text>
+<rect x="285" y="506" width="696" height="19" rx="5" fill="#eef2ff"/><rect x="285" y="506" width="696.000" height="19" rx="3" fill="#4338ca"/>
+<text x="1145" y="523" font-size="21" font-weight="600" fill="#4338ca" text-anchor="end">10.1762 ms</text>
+<text x="56" y="658" font-size="19" font-weight="450" fill="#52627a" text-anchor="start">Local synthetic cohorts  ·  10 offerings  ·  3 assessments each  ·  9 measured repetitions</text>
+</g></svg>

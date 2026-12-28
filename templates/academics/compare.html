@@ -1,0 +1,48 @@
+{% extends "workspace/instructor.html" %}
+{% load static %}
+{% block title %}Compare students | StraitAI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Compare students</h1><p class="muted">Only this offering contributes to the scores. Select students in the table, then choose Compare.</p></div>
+  <a href="{% url 'course-insights' offering.pk %}">Academic data health</a>
+</div>
+{% if students and columns %}
+<section class="panel flush register">
+  <div class="panel-top">
+    <label for="metric">Assessment or outcome</label>
+    <select id="metric">{% for col in columns %}<option value="{{ forloop.counter0 }}">{{ col }}</option>{% endfor %}</select>
+    <p class="muted" id="metric-description">{{ columns.0 }}</p>
+  </div>
+  <div class="table-tools">
+    <h2>Students <span class="count">{{ students|length }}</span></h2>
+    <div class="row-tools" hidden>
+      <input id="student-search" type="search" aria-label="Search roster" placeholder="Search name or number">
+      <select id="grade-state" aria-label="Score status">
+        <option value="">All results</option><option value="recorded">With scores</option><option value="missing">Missing</option>
+      </select>
+    </div>
+  </div>
+  <div class="scroll roster-scroll" data-view="roster" data-title="{{ columns.0 }}" role="region" aria-label="Course comparison" tabindex="0">
+    <table class="roster">
+      <thead><tr><th scope="col">Student</th><th scope="col">Student number</th><th scope="col">Score / 100</th><th scope="col">Coverage</th></tr></thead>
+      <tbody id="grade-rows">
+        {% for student,cells in students %}
+          <tr data-name="{{ student.user.get_full_name|default:student.student_number }}" data-number="{{ student.student_number }}">
+            <th scope="row"><div class="person"><span>{{ student.user.get_full_name|default:student.student_number }}<small>{{ student.student_number }}</small></span></div></th>
+            <td>{{ student.student_number }}</td>
+            <td>
+              {% for score,grade,partial in cells %}
+                <span class="metric-value" data-partial="{{ partial|yesno:'yes,no' }}"{% if not forloop.first %} hidden{% endif %}>{% include "shared/score.html" with value=score grade=grade %}</span>
+              {% endfor %}
+            </td>
+            <td class="coverage-state">—</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="filter-feedback" role="status"></p>
+</section>
+<script src="{% static 'straitai/roster.js' %}" defer></script>
+{% else %}<p class="panel empty">An enrolled student and a configured assessment or outcome are needed to compare scores.</p>{% endif %}
+{% endblock %}

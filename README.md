@@ -314,3 +314,17 @@ Use GitHub Issues and [Project 8](https://github.com/users/Lilithson/projects/8)
 ## Verification snapshot and limitations
 
 The [27 December 2026 UI verification record](docs/ux/academic-analytics.md) reports 154 passing local PostgreSQL tests, 432 responsive checks and unchanged query counts across 21 routes. Automated accessibility checks are not a full compliance certification. Safari, Firefox, physical devices and screen readers were not verified in that record. The pre-existing anonymous `/admin/login/` HTTP 500 is documented; use the application login route instead. Consult GitHub Actions for the current revision's CI and deployment results.
+
+## P0 academic enhancements · 28 December 2026
+
+Students can explore their own scores, weights and outcome relationships. Instructors can compare enrolled students, inspect mapping coverage, review grade changes and request course alerts. Department heads can compare course outcomes for a term. The new chart, card and heatmap options preserve the original tables. Choose Light, Dark or System, download a scoped CSV, or use Print report to save a PDF in the browser.
+
+For a clean local PostgreSQL environment configured as above, run `python manage.py migrate`, `python manage.py collectstatic --noinput` and `python manage.py test`. The local P0 run passed 175 tests. Grade history starts at installation. Live reports still use the existing calculations. The experimental assessment snapshot starts unpopulated and requires an explicit `python manage.py refresh_assessment_snapshot` on the test database. Later writes can make it stale.
+
+See the [team handoff](docs/p0-final-enhancement-summary.md), [role walkthrough](docs/ux/advanced-academic-experience.md) and [PostgreSQL evidence](docs/database/p0-database-enhancements.md). Open the [visual review](docs/ux/p0-review.html) from a local checkout to explore the screenshots and timing charts.
+
+## Final polish and reliability · 28 December 2026
+
+The [final verification record](docs/final-polish-progress.md) supersedes the earlier admin login warning. Anonymous access to `/admin/login/` now renders the sign-in form. Instructors can trace weighted paths in **Course insights → Outcome flow** using the keyboard, pointer or fullscreen view where supported. Active staff superusers can open **Database performance** from the administration header to review the historical synthetic P0 measurements. This page runs no benchmarks or refreshes.
+
+All 183 local PostgreSQL tests passed. Both synthetic fixtures retained their academic results and all 30 measured routes retained their query counts. For PDF output, choose **Print report → Save as PDF** in the browser. The verification record includes screenshots, browser coverage and remaining limitations.

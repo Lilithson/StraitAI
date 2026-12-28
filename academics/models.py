@@ -309,3 +309,48 @@ class Grade(models.Model):
     def save(self, *args, **kwargs):
         self.clean()
         return super().save(*args, **kwargs)
+
+
+class GradeChange(models.Model):
+    """Point-in-time identifiers survive removal or reassignment of a grade."""
+
+    grade_id = models.BigIntegerField()
+    enrollment_id = models.BigIntegerField()
+    assessment_id = models.BigIntegerField()
+    offering_id = models.BigIntegerField()
+    student_id = models.BigIntegerField()
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    changed_at = models.DateTimeField()
+    source = models.CharField(max_length=12)
+    operation = models.CharField(max_length=8)
+    previous = models.DecimalField(max_digits=5, decimal_places=2, null=True)
+    current = models.DecimalField(max_digits=5, decimal_places=2, null=True)
+
+    class Meta:
+        ordering = ("-changed_at", "-pk")
+        default_permissions = ()
+        indexes = [
+            models.Index(
+                fields=["enrollment_id", "assessment_id", "-changed_at", "-id"],
+                name="grade_event_lookup",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(operation="create", previous=None, current__isnull=False)
+                    | models.Q(operation="delete", current=None, previous__isnull=False)
+                    | (models.Q(operation="update", previous__isnull=False, current__isnull=False)
+                       & ~models.Q(previous=models.F("current")))
+                ),
+                name="grade_change_valid_transition",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(source__in=("manual", "csv", "database")),
+                name="grade_change_known_source",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(previous__range=(0, 100), current__range=(0, 100)),
+                name="grade_change_valid_scores",
+            ),
+        ]
