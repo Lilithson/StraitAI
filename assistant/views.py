@@ -1,4 +1,5 @@
 import json
+import logging
 from functools import wraps
 from uuid import UUID
 
@@ -14,6 +15,8 @@ from . import provider, quota
 from .access import Workspace
 from .context import Context, InsufficientData, REFERENCE
 from .models import Message
+
+logger = logging.getLogger(__name__)
 
 
 def workspace_view(view):
@@ -168,6 +171,9 @@ def send(request, workspace):
     try:
         answer = provider.generate(workspace.role, context.facts, history, context.question)
         answer, references = context.validate_reply(answer)
+    except provider.UnverifiedReply as exc:
+        logger.warning("Academic assistant reply rejected: reason=%s role=%s", exc.reason, workspace.role)
+        return reply(workspace, 503, error=str(exc))
     except provider.Unavailable as exc:
         return reply(workspace, 503, error=str(exc))
     except Exception as exc:

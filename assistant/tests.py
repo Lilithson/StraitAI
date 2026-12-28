@@ -81,9 +81,11 @@ class AssistantTests(TestCase):
 
     def setUp(self):
         self.client.force_login(self.student.user)
-        mock = patch("assistant.provider.generate", return_value="Review [C1.LO1] with [C1.A1].")
-        self.generate = mock.start()
-        self.addCleanup(mock.stop)
+        self.provider_mock = patch(
+            "assistant.provider.generate", return_value="Review [C1.LO1] with [C1.A1]."
+        )
+        self.generate = self.provider_mock.start()
+        self.addCleanup(self.provider_mock.stop)
 
     def ask(self, url=None, **changes):
         data = dict(question="How am I doing?", offering=self.course.pk, chat=None, request_id=str(uuid4()))
@@ -301,6 +303,23 @@ class AssistantTests(TestCase):
         self.assertEqual(result.json()["remaining"], 9)
         self.generate.assert_called_once()
 
+    @patch("google.genai.Client")
+    def test_instructor_summary_renders_structured_gemini_reply(self, client):
+        from google.genai.types import Candidate, FinishReason
+
+        self.provider_mock.stop()
+        self.client.force_login(self.teacher.user)
+        call = client.return_value.__enter__.return_value.models.generate_content
+        call.return_value.candidates = [Candidate(finish_reason=FinishReason.STOP)]
+        call.return_value.text = '{"parts":["Review ",{"ref":"C1.LO1"}," alongside ",{"ref":"C1.A1"},"."]}'
+        result = self.ask(self.staff, question="Summarize course performance.")
+        self.assertEqual(result.status_code, 200)
+        text = result.json()["messages"][1]["text"]
+        self.assertIn("LO 1 (mean 46.6/100", text)
+        self.assertIn("Exam (mean 42/100", text)
+        self.assertEqual(result.json()["remaining"], 9)
+        call.assert_called_once()
+
     def test_student_study_plan_and_exact_score_echo(self):
         self.generate.return_value = (
             "1. Review [C1.LO1] (0%).\n2. Check PO 1 with C1.A1."
@@ -339,6 +358,17 @@ class AssistantTests(TestCase):
         self.assertEqual(self.ask(self.staff, question="Explain LO 1").status_code, 503)
         self.assertFalse(Message.objects.exists())
 
+    def test_verification_diagnostics_record_only_the_reason_and_role(self):
+        self.generate.return_value = "Read [C9.LO3]. Private reply marker."
+        with self.assertLogs("assistant.views", level="WARNING") as logs:
+            result = self.ask(question="Which outcomes should I prioritize?")
+        self.assertEqual(result.status_code, 503)
+        self.assertEqual(
+            logs.output,
+            ["WARNING:assistant.views:Academic assistant reply rejected: reason=unknown_reference role=student"],
+        )
+        self.assertFalse(Message.objects.exists())
+
     def test_untrusted_answers_and_plain_text_rendering(self):
         for text in ["Your grade is 99", "See [C9.LO3]", None, ""]:
             self.generate.return_value = text
@@ -360,25 +390,39 @@ class GeminiTests(TestCase):
 
         call = client.return_value.__enter__.return_value.models.generate_content
         call.return_value.candidates = [Candidate(finish_reason=FinishReason.STOP)]
-        call.return_value.text = "Answer"
-        self.assertEqual(provider.generate("student", {}, [], "Question"), "Answer")
+        facts = {"C1.LO1": {"score": 40}}
+        call.return_value.text = '{"parts":["Prioritize ",{"ref":"C1.LO1"},"."]}'
+        self.assertEqual(provider.generate("student", facts, [], "Question"), "Prioritize [C1.LO1].")
         options = client.call_args.kwargs["http_options"]
         self.assertEqual(options.retry_options.attempts, 1)
         self.assertEqual(options.timeout, 15000)
         config = call.call_args.kwargs["config"]
         self.assertEqual(config.max_output_tokens, 1024)
+        self.assertEqual(config.response_mime_type, "application/json")
+        reference = config.response_json_schema["properties"]["parts"]["items"]["anyOf"][1]
+        self.assertEqual(reference["properties"]["ref"]["enum"], ["C1.LO1"])
         self.assertFalse(config.tools)
         self.assertIs(config.automatic_continuation, False)
         self.assertTrue(config.automatic_function_calling.disable)
         for code, message in [(429, "quota"), (404, "model"), (500, "temporarily")]:
             call.side_effect = APIError(code, {})
             with self.assertRaisesRegex(provider.Unavailable, message):
-                provider.generate("instructor", {}, [], "Question")
+                provider.generate("instructor", facts, [], "Question")
         self.assertEqual(call.call_count, 4)
         call.side_effect = None
         call.return_value.candidates = [Candidate(finish_reason=FinishReason.MAX_TOKENS)]
         with self.assertRaisesRegex(provider.Unavailable, "incomplete"):
-            provider.generate("instructor", {}, [], "Question")
+            provider.generate("instructor", facts, [], "Question")
+
+    def test_malformed_and_out_of_scope_structured_replies_are_rejected(self):
+        for raw, reason in [
+            ("not JSON", "invalid_structure"),
+            ('{"parts":[{"ref":42}]}', "invalid_structure"),
+            ('{"parts":[{"ref":"C9.LO1"}]}', "unknown_reference"),
+        ]:
+            with self.subTest(raw=raw), self.assertRaises(provider.UnverifiedReply) as rejected:
+                provider.parse_reply(raw, {"C1.LO1": {}})
+            self.assertEqual(rejected.exception.reason, reason)
 
 
 @override_settings(AI_DAILY_USER_LIMIT=10, AI_GLOBAL_DAILY_LIMIT=10)
