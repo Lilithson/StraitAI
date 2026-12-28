@@ -1,0 +1,63 @@
+{% load static %}
+<button id="ask-ai" class="controls" aria-haspopup="dialog" aria-controls="academic-ai" aria-expanded="false" hidden>
+  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4Q11 13 19 14Q11 15 10 23Q9 15 1 14Q9 13 10 4ZM19 1V9M15 5H23"/></svg>
+  Ask StraitAI
+</button>
+<dialog id="academic-ai" aria-labelledby="ai-heading" data-url="{% url 'assistant:index' role %}">
+  <div class="ai-header">
+    <img src="{% static 'straitai/mark.svg' %}" alt="" width="32" height="32">
+    <h2 id="ai-heading">Academic assistant</h2>
+    <button type="button" class="secondary" id="ai-history" aria-label="Chat history" title="Chat history" aria-pressed="false">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 .6 6M12 7v5l3 2"/></svg>
+    </button>
+    <button type="button" class="secondary" id="ai-new" aria-label="New chat" title="New chat">{% include "shared/icon.html" with name="plus" %}</button>
+    <button type="button" class="secondary" id="ai-close" aria-label="Close assistant" title="Close" autofocus>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="ai-scope">
+    <label for="ai-course">Scope</label>
+    <select id="ai-course" disabled>
+      <option value="">{% if role == 'student' %}All enrolled terms{% else %}All assigned courses{% endif %}</option>
+    </select>
+  </div>
+  <div id="ai-stream" tabindex="0" role="region" aria-label="Conversation">
+    <div id="ai-welcome">
+      {% if role == "student" %}
+        <h3>What should we work on?</h3>
+        <p>Explore your grades and outcomes or make a study plan. Program scores cover all enrolled terms.</p>
+        <button class="secondary">{% include "shared/icon.html" with name="target" %}Which outcomes should I prioritize?</button>
+        <button class="secondary">{% include "shared/icon.html" with name="map" %}How do assessments affect my results?</button>
+        <button class="secondary">{% include "shared/icon.html" with name="chart" %}Which results are incomplete?</button>
+        <button class="secondary">{% include "shared/icon.html" with name="book" %}Build a study plan from my results.</button>
+      {% else %}
+        <h3>How is your class doing?</h3>
+        <p>Review course averages, outcome mappings and grade coverage across your assigned courses.</p>
+        <button class="secondary">{% include "shared/icon.html" with name="chart" %}Summarize course performance.</button>
+        <button class="secondary">{% include "shared/icon.html" with name="target" %}Which outcomes need improvement?</button>
+        <button class="secondary">{% include "shared/icon.html" with name="map" %}Are there assessment or mapping gaps?</button>
+        <button class="secondary">{% include "shared/icon.html" with name="book" %}Suggest teaching and assessment changes.</button>
+      {% endif %}
+    </div>
+    <button class="secondary" id="ai-older" hidden>Earlier messages</button>
+    <div id="ai-messages" role="log" aria-label="Messages" aria-relevant="additions"></div>
+  </div>
+  <div id="ai-archive" hidden>
+    <h3 tabindex="-1">Chat history</h3>
+    <ul></ul>
+    <button class="secondary" id="ai-more" hidden>More chats</button>
+  </div>
+  <div id="ai-progress" role="status" hidden></div>
+  <div id="ai-error" role="alert" hidden></div>
+  <form id="ai-compose">
+    {% csrf_token %}
+    <div class="ai-input">
+      <textarea rows="2" id="ai-question" aria-label="Your question" aria-describedby="ai-notice" placeholder="Ask about your results…" required disabled></textarea>
+      <button type="submit" aria-label="Send question" title="Send question" disabled>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+    </div>
+    <div id="ai-footer"><span id="ai-quota"></span><span>Check AI advice against reports.</span></div>
+    <p id="ai-notice">Chats are saved. Gemini receives your question, recent chat and selected results. Omit personal details.</p>
+  </form>
+</dialog>

@@ -33,6 +33,8 @@ Screenshots use synthetic academic data. See the [UI design and verification not
 
 The gradebook is assessment-specific. Score colors are descriptive bands, not official achievement thresholds. Missing grades are distinct from recorded zeroes.
 
+Students and instructors can open **Ask StraitAI** on their dashboards for read-only explanations and study or teaching suggestions. The [academic assistant](docs/academic-assistant.md) is disabled by default. Review its free-tier data restrictions before enabling it in an isolated synthetic environment.
+
 ## Technology and architecture
 
 Python 3.12 · Django 5.2.20 · PostgreSQL 16 · psycopg · Django templates · CSS / JavaScript · Gunicorn · WhiteNoise · Docker · GitHub Actions.
