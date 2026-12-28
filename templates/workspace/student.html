@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% block body_class %}student-workspace{% endblock %}
 {% block role %}Student{% endblock %}
 {% block navigation %}
   {% with page=request.resolver_match.url_name %}
     <nav class="primary" aria-label="Student navigation">
       <a href="{% url 'student-dashboard' %}"{% if page == "student-dashboard" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="grid" %}Dashboard</a>
       {% include "shared/calendar_link.html" %}
-      <a href="{% url 'student-outcomes' %}"{% if page == "student-outcomes" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="target" %}My outcomes</a>
-      <a href="{% url 'student-report' user.pk %}"{% if page == "student-report" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="report" %}Printable report</a>
-      <a href="{% url 'student-profile' user.pk %}"{% if page == "student-profile" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="user" %}My profile</a>
+      <a href="{% url 'student-outcomes' %}"{% if page == "student-outcomes" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="target" %}<span><span class="nav-prefix">My </span>outcomes</span></a>
+      <a href="{% url 'student-report' user.pk %}"{% if page == "student-report" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="report" %}<span><span class="nav-prefix">Printable </span>report</span></a>
+      <a href="{% url 'student-profile' user.pk %}"{% if page == "student-profile" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="user" %}<span><span class="nav-prefix">My </span>profile</span></a>
     </nav>
   {% endwith %}
 {% endblock %}
