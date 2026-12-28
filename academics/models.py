@@ -123,6 +123,65 @@ class CourseOffering(models.Model):
             raise ValidationError({"instructor": "Select an active instructor."})
 
 
+class CalendarEvent(models.Model):
+    department = models.ForeignKey(Department, on_delete=models.PROTECT)
+    term = models.ForeignKey(AcademicTerm, on_delete=models.PROTECT)
+    offering = models.ForeignKey(CourseOffering, on_delete=models.PROTECT, blank=True, null=True)
+    title = models.CharField(max_length=120)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    start_time = models.TimeField(blank=True, null=True)
+    end_time = models.TimeField(blank=True, null=True)
+    location = models.CharField(max_length=120, blank=True)
+    notes = models.TextField(max_length=1000, blank=True)
+
+    class Meta:
+        ordering = ("start_date", "start_time", "title", "pk")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F("start_date")),
+                name="calendar_event_date_order",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(offering=None, start_time=None, end_time=None)
+                    | models.Q(
+                        offering__isnull=False, start_time__isnull=False, end_time__isnull=False,
+                        end_time__gt=models.F("start_time"), end_date=models.F("start_date"),
+                    )
+                ),
+                name="calendar_event_exam_times",
+            ),
+            models.UniqueConstraint(
+                fields=("department", "term", "offering", "title", "start_date"),
+                nulls_distinct=False, name="calendar_event_unique",
+            ),
+        ]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.term_id and self.start_date and self.end_date:
+            if self.start_date < self.term.start_date or self.end_date > self.term.end_date:
+                errors["start_date"] = "Choose dates within the selected academic term."
+            if self.end_date < self.start_date:
+                errors["end_date"] = "End date must be on or after the start date."
+        if self.offering_id:
+            if self.offering.term_id != self.term_id or self.offering.course.department_id != self.department_id:
+                errors["offering"] = "Choose a course from the selected department and term."
+            if self.start_date != self.end_date:
+                errors["end_date"] = "An exam must finish on the same day."
+            if not self.start_time or not self.end_time or self.end_time <= self.start_time:
+                errors["end_time"] = "Enter a start time and a later end time."
+        elif self.start_time or self.end_time:
+            errors["start_time"] = "Choose a course to schedule an exam."
+        if errors:
+            raise ValidationError(errors)
+
+
 class LearningOutcome(models.Model):
     offering = models.ForeignKey(
         CourseOffering, on_delete=models.PROTECT, related_name="learning_outcomes"

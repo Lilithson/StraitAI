@@ -1,0 +1,78 @@
+{% extends workspace %}
+{% load static %}
+{% block title %}Calendar | StraitAI{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'straitai/calendar.css' %}">{% endblock %}
+{% block content %}
+  <div class="heading">
+    <h1>Calendar</h1>
+    {% if can_manage %}
+      <div class="actions">
+        <a class="button secondary" href="{% url 'calendar-add' %}?term={{ selected.pk }}{% if day %}&amp;day={{ day|date:'Y-m-d' }}{% endif %}">Add academic event</a>
+        <a class="button" href="{% url 'calendar-add' %}?type=exam{% if day %}&amp;day={{ day|date:'Y-m-d' }}{% endif %}">Schedule exam</a>
+      </div>
+    {% endif %}
+  </div>
+  <nav class="tabs" aria-label="Calendar views">
+    <a href="?month={{ month|date:'Y-m' }}-01"{% if view == "month" %} aria-current="page"{% endif %}>Month</a>
+    <a href="?view=academic&amp;term={{ selected.pk }}&amp;month={{ month|date:'Y-m-d' }}"{% if view == "academic" %} aria-current="page"{% endif %}>Academic calendar</a>
+    <a href="?view=exams&amp;term={{ selected.pk }}&amp;month={{ month|date:'Y-m-d' }}"{% if view == "exams" %} aria-current="page"{% endif %}>Exam schedule</a>
+  </nav>
+  {% if view == "month" %}
+    <div class="calendar-layout">
+      <section class="panel flush calendar-month">
+        <div class="heading calendar-toolbar">
+          <h2>{{ month|date:"F Y" }}</h2>
+          <div class="actions">
+            <a class="button secondary" href="?month={{ previous|date:'Y-m-d' }}" aria-label="Previous month">{% include "shared/icon.html" with name="back" %}</a>
+            <a class="button secondary" href="?month={{ today|date:'Y-m-d' }}&amp;day={{ today|date:'Y-m-d' }}#agenda">Today</a>
+            <a class="button secondary" href="?month={{ following|date:'Y-m-d' }}" aria-label="Next month">{% include "shared/icon.html" with name="arrow" %}</a>
+          </div>
+        </div>
+        <div class="calendar-grid">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          {% for week in weeks %}
+            {% for date, items in week %}
+              <a class="calendar-day{% if date.month != month.month %} outside{% endif %}" href="?month={{ date|date:'Y-m-d' }}&amp;day={{ date|date:'Y-m-d' }}#agenda"
+                 aria-label="{{ date|date:'l, F j, Y' }} · {{ items|length }} event{{ items|length|pluralize }}"{% if date == day %} aria-current="true"{% endif %}>
+                <span class="day-number{% if date == today %} today{% endif %}">{{ date.day }}</span>
+                {% for item in items|slice:":2" %}
+                  <span class="calendar-chip{% if item.offering %} exam{% endif %}">{% if item.offering %}{{ item.offering.course.code }} {% endif %}{{ item.title }}</span>
+                {% endfor %}
+                {% if items|length > 2 %}<span class="fine">+{{ items|length|add:"-2" }} more</span>{% endif %}
+              </a>
+            {% endfor %}
+          {% endfor %}
+        </div>
+        <div class="calendar-key muted">
+          <span class="calendar-chip"></span> Academic event
+          <span class="calendar-chip exam"></span> Exam
+        </div>
+      </section>
+      <section class="panel flush calendar-agenda" id="agenda">
+        <div class="heading calendar-toolbar">
+          <h2>{% if day %}{{ day|date:"D, M j" }}{% else %}This month{% endif %}</h2>
+          {% if day %}<a href="?month={{ month|date:'Y-m-d' }}#agenda">Show month</a>{% endif %}
+        </div>
+        {% include "academics/calendar_entries.html" %}
+      </section>
+    </div>
+  {% else %}
+    <div class="calendar-toolbar heading">
+      <h2>{% if view == "academic" %}Academic calendar{% else %}Exam schedule{% endif %}</h2>
+      {% if terms %}
+        <form method="get" class="actions">
+          <input type="hidden" name="view" value="{{ view }}">
+          <input type="hidden" name="month" value="{{ month|date:'Y-m-d' }}">
+          <label for="term">Term</label>
+          <select name="term" id="term">
+            {% for term in terms %}<option value="{{ term.pk }}"{% if term == selected %} selected{% endif %}>{{ term.name }}</option>{% endfor %}
+          </select>
+          <button class="secondary">Apply</button>
+        </form>
+      {% endif %}
+    </div>
+    <section class="panel flush calendar-list">
+      {% include "academics/calendar_entries.html" %}
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block role %}Superuser{% endblock %}
+{% block navigation %}
+  <nav class="primary" aria-label="Superuser navigation">
+    <a href="{% url 'admin:index' %}">Administration</a>
+    {% include "shared/calendar_link.html" %}
+  </nav>
+{% endblock %}
