@@ -1,0 +1,30 @@
+{% extends workspace %}
+{% load static %}
+{% block title %}{{ event.title }} | StraitAI{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'straitai/calendar.css' %}">{% endblock %}
+{% block content %}
+  <section class="panel calendar-editor">
+    <a class="inline" href="{% url 'calendar' %}?month={{ event.start_date|date:'Y-m-d' }}">{% include "shared/icon.html" with name="back" %}{{ event.start_date|date:"F Y" }}</a>
+    <h1>{{ event.title }}</h1>
+    <p class="muted">{{ event.department }} · {{ event.term }}</p>
+    <dl>
+      {% if event.offering %}<dt>Course</dt><dd>{{ event.offering.course }}</dd>{% endif %}
+      <dt>Date</dt><dd>{{ event.start_date|date:"l, F j, Y" }}{% if event.end_date != event.start_date %} – {{ event.end_date|date:"l, F j, Y" }}{% endif %}</dd>
+      {% if event.start_time %}<dt>Time</dt><dd>{{ event.start_time|time:"H:i" }}–{{ event.end_time|time:"H:i" }}</dd>{% endif %}
+      {% if event.location %}<dt>Location</dt><dd>{{ event.location }}</dd>{% endif %}
+      {% if event.notes %}<dt>Notes</dt><dd>{{ event.notes|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    {% if can_manage %}
+      <div class="actions">
+        <a class="button" href="{% url 'calendar-edit' event.pk %}">Edit {% if event.offering %}exam{% else %}event{% endif %}</a>
+        <details>
+          <summary>Delete</summary>
+          <form method="post" action="{% url 'calendar-delete' event.pk %}">
+            {% csrf_token %}
+            <button>Confirm deletion</button>
+          </form>
+        </details>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
