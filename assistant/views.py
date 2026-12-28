@@ -167,7 +167,7 @@ def send(request, workspace):
         return reply(workspace, exc.status, error=exc.reason)
     try:
         answer = provider.generate(workspace.role, context.facts, history, context.question)
-        references = context.references(answer)
+        answer, references = context.validate_reply(answer)
     except provider.Unavailable as exc:
         return reply(workspace, 503, error=str(exc))
     except Exception as exc:

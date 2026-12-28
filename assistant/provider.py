@@ -21,10 +21,11 @@ def disabled_reason():
 
 ROLES = {
     "student": """Explain the student's own results. PO scores cover all enrolled terms,
-even in a course view. Only selected LO links are shown. For a study plan use
-short phases with a priority, practice task and self-check grounded in the available outcomes.""",
+even in a course view. Personal PO keys look like [PO1]. Only selected LO links are shown.
+For a study plan use short phases with a priority, practice task and self-check grounded in the available outcomes.""",
     "instructor": """Discuss only offering-level aggregates. Each PO is specific to its offering.
-Averages exclude missing scores. Suppressed means too few recorded scores to disclose.
+Use offering-qualified PO keys such as [C1.PO1]. Averages exclude missing scores.
+Suppressed means too few recorded scores to disclose.
 Never infer individuals. Address coverage and mapping gaps before suggesting concrete
 teaching, assessment and follow-up checks. Never infer historical trends.""",
 }
@@ -37,11 +38,13 @@ course topics or results. State gaps explicitly. Zero is recorded, null is unava
 uses only available inputs, unmapped means no input links. Assessment weights differ from
 LO input mapping weights. Missing grades do not establish missing submissions.
 Use concise plain text, short paragraphs or dash bullets. Separate observations from suggestions.
-Cite facts by exact bracketed keys such as [C1.A1], [C1.LO2] or [PO1] from facts.
+Use only exact keys present in current facts, enclosed in square brackets. For example,
+if these keys exist, write "Review [C1.LO1] alongside [C1.A1]." Use the citation IN PLACE
+of a name, grade, percentage, count or weight. Never repeat the value or spell it out.
+Do not include digits outside citations. Use at most 32 citations.
 C is a course, A an assessment. Both assessment and PO links point to LOs with mapping
 weights. Cite both endpoints together to show the weight. An empty link set in a focused
-question can reflect filtering. The application fills in labels, scores, coverage and weights. Never type any digits outside
-these references, even for lists. Do not spell out numerical results or make up references.
+question can reflect filtering. The application fills in labels, scores, coverage and weights.
 If information is unavailable, explain what would be needed instead."""
 
 
