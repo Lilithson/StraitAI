@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Database performance | StraitAI{% endblock %}
+{% block role %}Superuser{% endblock %}
+{% block navigation %}<nav class="primary" aria-label="Administration"><a href="{% url 'admin:index' %}">Administration</a></nav>{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Database performance</h1>
+      <p class="muted">Historical local measurements · Synthetic data · 28 December 2026</p>
+    </div>
+    <span class="code">PostgreSQL 16.12</span>
+  </div>
+  <section class="panel">
+    <h2>Assessment summaries</h2>
+    <p class="muted">Each read returned the same three summaries for one offering. Refresh rebuilt all 30 rows. Lower times are faster.</p>
+    <div class="coverage">
+      {% for students,grades,live,snapshot,refresh in cohorts %}
+        <div>
+          <h3>{{ students }} students</h3>
+          <small>{{ grades }} recorded grades</small>
+          <p class="heading">Live SQL <strong>{{ live }} ms</strong></p>
+          <meter aria-hidden="true" data-key="indigo" max="3" value="{{ live }}"></meter>
+          <p class="heading">Snapshot <strong>{{ snapshot }} ms</strong></p>
+          <meter aria-hidden="true" data-key="green" max="3" value="{{ snapshot }}"></meter>
+          <p class="heading">Full refresh <strong>{{ refresh }} ms</strong></p>
+          <meter aria-hidden="true" data-key="orange" max="11" value="{{ refresh }}"></meter>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="fine">Median of nine warm runs. Read bars span 0–3 ms. Refresh bars span 0–11 ms. Each snapshot occupied 24,576 bytes.</p>
+    <p class="note">Official reports use current data. A manual refresh can block snapshot readers. Later grade edits can leave the experimental snapshot stale.</p>
+  </section>
+  <section class="panel">
+    <h2>Grade history lookup</h2>
+    <p class="muted">One enrollment and assessment among 27,000 events. Each median covers ten measured executions after warm-up.</p>
+    <div class="coverage">
+      <div><h3>Sequential scan and sort</h3><p class="heading">401 shared buffer hits <strong>0.8835 ms</strong></p>
+        <meter aria-hidden="true" data-key="indigo" max="1" value="0.8835"></meter></div>
+      <div><h3>Indexed lookup</h3><p class="heading">18 shared buffer hits <strong>0.0570 ms</strong></p>
+        <meter aria-hidden="true" data-key="green" max="1" value="0.0570"></meter></div>
+    </div>
+    <p class="fine">Both bars span 0–1 ms. The index used 1,351,680 bytes and adds work on each event write.</p>
+  </section>
+  <section class="panel">
+    <div class="heading"><h2>Backup and restore</h2><span class="badge success">Verified locally</span></div>
+    <p class="muted">A 99,007-byte archive restored into a separate disposable database. All 14 academic table counts matched. The 20 foreign keys had no orphans. The three grade events and student, course and department results matched.</p>
+  </section>
+  <details class="panel">
+    <summary>Measurement environment and scope</summary>
+    <p class="muted">macOS 27.2.1 on arm64 · Python 3.12.14 · Django 5.2.20 · Local Unix socket</p>
+    <p>Each cohort had ten offerings, three assessments per offering and 10% missing grades. All ten offerings matched the official summaries at every size. SQL times include fetching rows. They exclude HTTP and rendering.</p>
+    <p>This fixed P0 record runs no monitoring or benchmarks. Source files are in <code>docs/database/evidence/</code> at <code>aab878d</code>.</p>
+  </details>
+{% endblock %}

@@ -322,3 +322,9 @@ Students can explore their own scores, weights and outcome relationships. Instru
 For a clean local PostgreSQL environment configured as above, run `python manage.py migrate`, `python manage.py collectstatic --noinput` and `python manage.py test`. The local P0 run passed 175 tests. Grade history starts at installation. Live reports still use the existing calculations. The experimental assessment snapshot starts unpopulated and requires an explicit `python manage.py refresh_assessment_snapshot` on the test database. Later writes can make it stale.
 
 See the [team handoff](docs/p0-final-enhancement-summary.md), [role walkthrough](docs/ux/advanced-academic-experience.md) and [PostgreSQL evidence](docs/database/p0-database-enhancements.md). Open the [visual review](docs/ux/p0-review.html) from a local checkout to explore the screenshots and timing charts.
+
+## Final polish and reliability · 28 December 2026
+
+The [final verification record](docs/final-polish-progress.md) supersedes the earlier admin login warning. Anonymous access to `/admin/login/` now renders the sign-in form. Instructors can trace weighted paths in **Course insights → Outcome flow** using the keyboard, pointer or fullscreen view where supported. Active staff superusers can open **Database performance** from the administration header to review the historical synthetic P0 measurements. This page runs no benchmarks or refreshes.
+
+All 183 local PostgreSQL tests passed. Both synthetic fixtures retained their academic results and all 30 measured routes retained their query counts. For PDF output, choose **Print report → Save as PDF** in the browser. The verification record includes screenshots, browser coverage and remaining limitations.

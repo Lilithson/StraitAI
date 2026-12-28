@@ -6,6 +6,7 @@ from academics import audit, insights, views
 from grade_import.views import grade_import
 from reports.course import course_report
 from reports.department import department_report
+from reports.evidence import database_evidence
 
 urlpatterns = [
     path("accounts/login/", views.RoleLoginView.as_view(), name="login"),
@@ -100,5 +101,6 @@ urlpatterns = [
         "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/activity/",
         audit.history, name="grade-activity",
     ),
+    path("admin/performance/", database_evidence, name="database-evidence"),
     path("admin/", admin.site.urls),
 ]
