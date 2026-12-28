@@ -4,6 +4,7 @@
   {% with page=request.resolver_match.url_name %}
     <nav class="primary" aria-label="Department Head navigation">
       <a href="{% url 'department-dashboard' %}"{% if page == "department-dashboard" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="grid" %}Your departments</a>
+      {% include "shared/calendar_link.html" %}
       {% if department %}
         <a href="{% url 'department-mappings' department.pk %}"{% if page == "department-mappings" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="map" %}Mappings</a>
         <a href="{% url 'department-report' department.pk %}"{% if page == "department-report" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="chart" %}Department report</a>

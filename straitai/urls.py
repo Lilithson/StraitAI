@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from academic_import.views import bulk_import
-from academics import audit, insights, views
+from academics import audit, calendar_views, insights, views
 from grade_import.views import grade_import
 from reports.course import course_report
 from reports.department import department_report
@@ -14,6 +14,11 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(next_page="login"), name="logout"),
     path("", views.home, name="home"),
     path("access-denied/", views.access_denied, name="access-denied"),
+    path("calendar/", calendar_views.calendar, name="calendar"),
+    path("calendar/add/", calendar_views.event_form, name="calendar-add"),
+    path("calendar/<int:pk>/", calendar_views.event_detail, name="calendar-detail"),
+    path("calendar/<int:pk>/edit/", calendar_views.event_form, name="calendar-edit"),
+    path("calendar/<int:pk>/delete/", calendar_views.event_delete, name="calendar-delete"),
     path("dashboard/student/", views.student_dashboard, name="student-dashboard"),
     path("dashboard/student/outcomes/", views.student_outcomes, name="student-outcomes"),
     path("dashboard/student/<int:user_id>/report/", views.student_report, name="student-report"),

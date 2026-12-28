@@ -1,0 +1,26 @@
+{% extends workspace %}
+{% load static %}
+{% block title %}Calendar | StraitAI{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'straitai/calendar.css' %}">{% endblock %}
+{% block content %}
+  <section class="panel calendar-editor">
+    <h1>{% if event %}Edit {% if exam %}exam{% else %}academic event{% endif %}{% elif exam %}Schedule exam{% else %}Add academic event{% endif %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="calendar-fields">
+        {% for field in form %}
+          <div class="field-{{ field.name }}">
+            {{ field.label_tag }}{{ field }}
+            {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="actions">
+        <button>Save {% if exam %}exam{% else %}event{% endif %}</button>
+        <a class="button secondary" href="{% if event %}{% url 'calendar-detail' event.pk %}{% else %}{% url 'calendar' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

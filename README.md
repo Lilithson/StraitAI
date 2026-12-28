@@ -85,6 +85,7 @@ Create synthetic demo accounts and set passwords interactively:
 
 ```bash
 docker exec straitai-web python manage.py seed_demo
+docker exec straitai-web python manage.py seed_calendar
 docker exec -it straitai-web python manage.py changepassword demo_instructor
 docker exec -it straitai-web python manage.py changepassword demo_elif
 docker exec -it straitai-web python manage.py changepassword demo_head
@@ -177,6 +178,7 @@ Use a dedicated local PostgreSQL database. After migrations, run:
 
 ```text
 python manage.py seed_demo
+python manage.py seed_calendar
 python manage.py changepassword demo_elif
 ```
 
@@ -194,6 +196,14 @@ Run `python manage.py test academics.test_demo` to check the fixture and the nor
 ## How to use
 
 Start with the synthetic demo above, or configure a new academic catalog using the following workflows. Sign in through `/accounts/login/`; superusers can open administration from the application.
+
+## Calendar
+
+Open **Calendar** to browse a month or select a day. **Academic calendar** lists term boundaries and department events. **Exam schedule** lists exams by term, course, time and room.
+
+Department heads manage events and exams for their departments. Superusers can manage all departments. Students see exams for enrolled courses and instructors see exams for assigned courses.
+
+Run `python manage.py seed_calendar` after `seed_demo` to load seven academic events and four exams for Fall 2026. The command also works with an existing demo database after migration.
 
 ## Academic catalog
 

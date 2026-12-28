@@ -1,0 +1,18 @@
+<ul>
+  {% for item in entries %}
+    <li class="calendar-entry">
+      <div class="calendar-date">
+        <strong>{{ item.start_date|date:"M j" }}</strong>
+        {% if item.end_date != item.start_date %}<span>– {{ item.end_date|date:"M j" }}</span>{% else %}<span>{{ item.start_date|date:"l" }}</span>{% endif %}
+      </div>
+      <div>
+        {% if item.pk %}<a href="{% url 'calendar-detail' item.pk %}">{{ item.title }}</a>{% else %}<strong>{{ item.title }}</strong>{% endif %}
+        {% if item.offering %}<p>{{ item.offering.course.code }} · {{ item.offering.course.title }}</p>{% endif %}
+        <p class="muted">{% if item.start_time %}{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }} · {% endif %}{{ item.location|default:item.term.name }}</p>
+        {% if item.department and departments|length > 1 %}<span class="fine muted">{{ item.department.name }}</span>{% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="entry empty">{% if view == "exams" %}No exams scheduled for this term.{% elif view == "academic" %}No academic terms available.{% else %}No events scheduled for this {% if day %}day{% else %}month{% endif %}.{% endif %}</li>
+  {% endfor %}
+</ul>
