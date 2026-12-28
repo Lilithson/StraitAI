@@ -45,6 +45,9 @@ body:has(#academic-ai[open]) { overflow: hidden; }
 #ai-messages article:last-child { margin-bottom: 0; }
 #ai-messages small { font-weight: 600; color: var(--muted); display: block; margin-bottom: .3rem; }
 #ai-messages p { white-space: pre-wrap; line-height: 1.55; }
+#ai-messages details { margin-top: .5rem; color: var(--muted); font-size: var(--xs); }
+#ai-messages summary { cursor: pointer; }
+#ai-messages details ul { padding-inline-start: 1.25rem; margin-block: .4rem; }
 #ai-messages .mine {
   margin-left: auto; width: fit-content; max-width: 92%; padding: .65rem .85rem; border-radius: .9rem .9rem .2rem .9rem;
   background: var(--lavender); color: var(--ink);

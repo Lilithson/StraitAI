@@ -100,16 +100,27 @@
     return node;
   }
 
-  function bubble(author, text) {
+  function bubble(author, text, figures = []) {
     const article = document.createElement("article");
     if (author === "user") article.className = "mine";
-    const who = author === "user" ? "You" : "AI explanation · Figures from StraitAI";
+    const who = author === "user" ? "You" : "Academic assistant";
     article.append(element("small", who), element("p", text));
+    if (figures.length) {
+      const details = document.createElement("details");
+      const list = document.createElement("ul");
+      for (const figure of figures) list.append(element("li", figure));
+      details.append(element("summary", "Figures from StraitAI"), list);
+      article.append(details);
+    }
     return article;
   }
 
+  function messageBubble(message) {
+    return bubble(message.author, message.reading_text ?? message.text, message.figures);
+  }
+
   function appendPage(data, earlier) {
-    const items = data.messages.map(m => bubble(m.author, m.text));
+    const items = data.messages.map(messageBubble);
     const previous = stream.scrollHeight;
     if (earlier) messages.prepend(...items);
     else messages.replaceChildren(...items);
@@ -233,7 +244,7 @@
           question: text, request_id: submission, chat, offering: Number(scope.value) || null,
         });
         chat = data.id;
-        messages.append(bubble("assistant", data.messages[1].text));
+        messages.append(messageBubble(data.messages[1]));
         question.value = "";
         stream.scrollTop = pending.offsetTop - stream.offsetTop;
       } catch (err) {
