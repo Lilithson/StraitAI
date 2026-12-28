@@ -28,4 +28,10 @@ Flow checkpoint `25f8a59`. These checks used disposable browser contexts and loc
 
 Twenty focused tests passed. The Edge test first assumed a native HTML maximum. The existing validation runs on the server and rejected 101 on submit. No application compatibility fix was needed. Mobile widths are emulated. Physical devices, printers and screen readers remain untested.
 
-**Next** — Evaluate the optional administrator evidence page, then the optional direct PDF option. Reserve the final full suite and documentation checks.
+## 4. Database performance · `feat(database): add read-only performance evidence explorer`
+
+Browser checkpoint `2ef1d98`. Active staff superusers can open [Database performance](ux/polish/database-performance.png) from the admin header at `/admin/performance/`. It displays an explicitly dated record of the synthetic [P0 study](database/p0-database-enhancements.md). The container excludes the docs directory, so only the fixed summary values are bundled. No benchmarks, refreshes, student queries or SQL input run on this page. The official live reports are unchanged.
+
+All 24 focused tests passed. Anonymous visitors were redirected to admin login. Ordinary users and limited staff were denied. POST returned 405 for an authenticated superuser. GET used only the session and user queries. Existing counts matched for 21 routes. Chrome 159 checked all 11 timing values against the source measurements, confirmed the restore summary, and verified access and denial across four roles. Both themes passed page-width checks at 320, 390, 768 and 1280 px. Selected axe rules reported no violations at 1280 px.
+
+**Next** — Assess the direct PDF option under the existing dependency limits, run final verification and update the README.
