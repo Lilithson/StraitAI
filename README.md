@@ -328,3 +328,11 @@ See the [team handoff](docs/p0-final-enhancement-summary.md), [role walkthrough]
 The [final verification record](docs/final-polish-progress.md) supersedes the earlier admin login warning. Anonymous access to `/admin/login/` now renders the sign-in form. Instructors can trace weighted paths in **Course insights → Outcome flow** using the keyboard, pointer or fullscreen view where supported. Active staff superusers can open **Database performance** from the administration header to review the historical synthetic P0 measurements. This page runs no benchmarks or refreshes.
 
 All 183 local PostgreSQL tests passed. Both synthetic fixtures retained their academic results and all 30 measured routes retained their query counts. For PDF output, choose **Print report → Save as PDF** in the browser. The verification record includes screenshots, browser coverage and remaining limitations.
+
+## Administrator bulk import and optional synthetic data
+
+Active staff superusers can open **Administration → Bulk import** to download CSV templates, preview rows, resolve conflicts and confirm one create-only file at a time. The [administrator guide](docs/admin-bulk-import.md) covers the 13 formats, required upload order, account provisioning and production safeguards. The instructor assignment is part of the offering. Grades and corrections still use the assigned instructor's existing gradebook and audit history.
+
+The separately distributed `StraitAI-Synthetic-Demo.zip` contains a trial, a full fictional dataset, CSV upload schedules, a review workbook and a file-only generator. Use fresh, separate demonstration databases for the trial and full package. Skip the earlier sample-data commands for these runs. Neither package is included in the application or imported on startup or deployment.
+
+The [local verification record](docs/bulk-import-verification.md) covers the 195 passing PostgreSQL tests, the 5,121-grade import, 180 corrections and the optional live Quiz demonstration. No new migration or runtime dependency is required.
