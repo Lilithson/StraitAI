@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from academic_import.views import bulk_import
-from academics import audit, calendar_views, insights, views
+from academics import audit, calendar_views, insights, notification_views, reservation_views, views
 from grade_import.views import grade_import
 from reports.course import course_report
 from reports.department import department_report
@@ -16,6 +16,13 @@ urlpatterns = [
     path("access-denied/", views.access_denied, name="access-denied"),
     path("how-to-use/", views.how_to_use, name="how-to-use"),
     path("calendar/", calendar_views.calendar, name="calendar"),
+    path("office-hours/", reservation_views.office_hours, name="office-hours"),
+    path("office-hours/book/", reservation_views.book, name="office-book"),
+    path("office-hours/<int:pk>/<str:action>/", reservation_views.decide, name="office-decide"),
+    path("notifications/", notification_views.center, name="notifications"),
+    path("notifications/preview/", notification_views.preview, name="notification-preview"),
+    path("notifications/read-all/", notification_views.mark_read, name="notifications-read-all"),
+    path("notifications/<int:pk>/read/", notification_views.mark_read, name="notification-read"),
     path("calendar/add/", calendar_views.event_form, name="calendar-add"),
     path("calendar/<int:pk>/", calendar_views.event_detail, name="calendar-detail"),
     path("calendar/<int:pk>/edit/", calendar_views.event_form, name="calendar-edit"),

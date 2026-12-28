@@ -5,7 +5,14 @@
 {% block content %}
   <div class="heading">
     <h1>Calendar</h1>
-    {% if can_manage %}
+    {% if role == "student" %}
+      <div class="actions">
+        <a class="button secondary" href="{% url 'office-hours' %}">My reservations</a>
+        <a class="button" href="{% url 'office-book' %}{% if day %}?day={{ day|date:'Y-m-d' }}{% endif %}">{% include "shared/icon.html" with name="plus" %}Book Office Hours</a>
+      </div>
+    {% elif role == "instructor" %}
+      <a class="button" href="{% url 'office-hours' %}">Manage Office Hours</a>
+    {% elif can_manage %}
       <div class="actions">
         <a class="button secondary" href="{% url 'calendar-add' %}?term={{ selected.pk }}{% if day %}&amp;day={{ day|date:'Y-m-d' }}{% endif %}">Add academic event</a>
         <a class="button" href="{% url 'calendar-add' %}?type=exam{% if day %}&amp;day={{ day|date:'Y-m-d' }}{% endif %}">Schedule exam</a>
@@ -34,7 +41,7 @@
             <div class="calendar-week" style="--rows: {{ week.rows }}">
               {% for date, items in week.days %}
                 <a class="calendar-day{% if date.month != month.month %} outside{% endif %}" style="grid-column: {{ forloop.counter }}" href="?month={{ date|date:'Y-m-d' }}&amp;day={{ date|date:'Y-m-d' }}#agenda"
-                   aria-label="{{ date|date:'l, F j, Y' }} · {{ items|length }} event{{ items|length|pluralize }}{% for item in items %} · {% if item.offering %}{{ item.offering.course.code }} {% endif %}{{ item.title }}{% endfor %}"{% if date == day %} aria-current="true"{% endif %}>
+                   aria-label="{{ date|date:'l, F j, Y' }} · {{ items|length }} event{{ items|length|pluralize }}{% for item in items %} · {% if item.offering %}{{ item.offering.course.code }} {% endif %}{{ item.title }}{% if item.reservation %} at {{ item.start_time|time:'H:i' }} with {{ item.counterpart }}{% endif %}{% endfor %}"{% if date == day %} aria-current="true"{% endif %}>
                   <span class="day-number{% if date == today %} today{% endif %}">{{ date.day }}</span>
                 </a>
               {% endfor %}
@@ -53,8 +60,9 @@
           {% endfor %}
         </div>
         <div class="calendar-key muted">
-          <span class="calendar-swatch color-0"></span> Academic event
-          <span class="calendar-swatch color-exam"></span> Exam
+          <span><span class="calendar-swatch color-0"></span>Academic event</span>
+          <span><span class="calendar-swatch color-exam"></span>Exam</span>
+          {% if not can_manage %}<span><span class="calendar-swatch color-office"></span>Office Hours</span>{% endif %}
         </div>
       </section>
       <section class="panel flush calendar-agenda" id="agenda">

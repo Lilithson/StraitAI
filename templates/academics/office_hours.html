@@ -1,0 +1,23 @@
+{% extends workspace %}
+{% load static %}
+{% block title %}Office Hours | StraitAI{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'straitai/calendar.css' %}">{% endblock %}
+{% block content %}
+  <div class="heading">
+    <div>
+      <h1>Office Hours</h1>
+      <p class="muted">30-minute meetings · {{ zone }}</p>
+    </div>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'calendar' %}">{% include "shared/icon.html" with name="calendar" %}Calendar</a>
+      {% if role == "student" %}<a class="button" href="{% url 'office-book' %}">Book Office Hours</a>{% endif %}
+    </div>
+  </div>
+  {% for message in messages %}<p role="status" class="alert {{ message.tags }}">{{ message }}</p>{% endfor %}
+  <h2 class="section-title">{% if role == "instructor" %}Incoming requests{% else %}Awaiting approval{% endif %} <span class="count">{{ pending|length }}</span></h2>
+  {% include "academics/reservation_list.html" with rows=pending empty="No pending requests." %}
+  <h2 class="section-title">Upcoming meetings</h2>
+  {% include "academics/reservation_list.html" with rows=upcoming empty="No upcoming meetings." %}
+  <h2 class="section-title">History</h2>
+  {% include "academics/reservation_list.html" with rows=history empty="No previous reservations." historical=True %}
+{% endblock %}

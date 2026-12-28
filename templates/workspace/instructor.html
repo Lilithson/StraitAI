@@ -5,6 +5,7 @@
   <nav class="primary" aria-label="Instructor navigation">
     <a href="{% url 'instructor-dashboard' %}"{% if request.resolver_match.url_name == "instructor-dashboard" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="book" %}Assigned courses</a>
     {% include "shared/calendar_link.html" %}
+    <a href="{% url 'office-hours' %}"{% if request.resolver_match.url_name == "office-hours" %} aria-current="page"{% endif %}>{% include "shared/icon.html" with name="users" %}Office Hours</a>
   </nav>
 {% endblock %}
 {% block context %}
