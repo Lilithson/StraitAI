@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
+from academic_import.views import bulk_import
 from academics import audit, insights, views
 from grade_import.views import grade_import
 from reports.course import course_report
@@ -101,6 +102,7 @@ urlpatterns = [
         "dashboard/instructor/offerings/<int:offering_id>/assessments/<int:assessment_id>/activity/",
         audit.history, name="grade-activity",
     ),
+    path("admin/bulk-import/", bulk_import, name="bulk-import"),
     path("admin/performance/", database_evidence, name="database-evidence"),
     path("admin/", admin.site.urls),
 ]
