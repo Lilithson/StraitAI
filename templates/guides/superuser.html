@@ -1,0 +1,30 @@
+{% extends "guides/base.html" %}
+{% block audience %}Administrator guide{% endblock %}
+{% block workspace_link %}<a href="{% url 'admin:index' %}">Open administration</a>{% endblock %}
+{% block topics %}
+  <a href="#accounts">Set up accounts</a>
+  <a href="#records">Create academic records</a>
+  <a href="#import">Import records from CSV</a>
+  <a href="#calendar">Manage the calendar</a>
+{% endblock %}
+{% block tasks %}
+  <section class="entry" id="accounts" tabindex="-1">
+    <h2>Set up accounts</h2>
+    <p>In <a href="{% url 'admin:auth_user_changelist' %}">Users</a>, create an account and set its password. Assign the <strong>Student</strong> or <strong>Instructor</strong> group, then create the matching academic profile. Give each student a unique student number and department.</p>
+    <p>For a department head, choose the account in the department’s <strong>Head</strong> field. Enable staff access for heads who manage academic records in administration.</p>
+  </section>
+  <section class="entry" id="records" tabindex="-1">
+    <h2>Create academic records</h2>
+    <p>In <a href="{% url 'admin:index' %}">Administration</a>, set up departments, academic terms and program outcomes. Add courses to their departments, then create a course offering for each term and assigned instructor.</p>
+    <p>Use <strong>Enrollments</strong> to connect students to offerings in their department. Instructors can then create assessments, map outcomes and enter grades.</p>
+  </section>
+  <section class="entry" id="import" tabindex="-1">
+    <h2>Import records from CSV</h2>
+    <p>Open <a href="{% url 'bulk-import' %}">Bulk import</a> and follow the listed import order. Select a record type, download its template and keep the column order. Upload one UTF-8 CSV at a time, with up to 500 data rows and 512 KiB per file.</p>
+    <p>Select <strong>Preview records</strong>. Fix duplicate or existing records before confirming. New accounts need passwords set separately. For grades, the assigned instructor uses the assessment’s gradebook.</p>
+  </section>
+  <section class="entry" id="calendar" tabindex="-1">
+    <h2>Manage the calendar</h2>
+    <p>Open <a href="{% url 'calendar' %}">Calendar</a> and select <strong>Add academic event</strong> for a department and term. Use <strong>Schedule exam</strong> to choose a course offering, date, time and room. Select an existing entry to edit or delete it.</p>
+  </section>
+{% endblock %}

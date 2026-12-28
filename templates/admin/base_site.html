@@ -24,6 +24,7 @@
   {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
 {% endblock %}
 {% block userlinks %}
+  {% if user.is_active and user.is_staff %}<a href="{% url 'how-to-use' %}">How to use</a> /{% endif %}
   {% if user.is_active and user.is_staff %}<a href="{% url 'calendar' %}">Calendar</a> /{% endif %}
   {% if user.is_active and user.is_staff and user.is_superuser %}
     <a href="{% url 'bulk-import' %}">Bulk import</a> /

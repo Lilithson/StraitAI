@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}How to use StraitAI | Account access{% endblock %}
+{% block content %}
+  <section class="panel narrow">
+    <h1>How to use StraitAI</h1>
+    <h2>Get access to your workspace</h2>
+    <p>Ask your department head or administrator to check the role assigned to your account. Sign in again after they update your access.</p>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Open administration</a>{% endif %}
+  </section>
+{% endblock %}

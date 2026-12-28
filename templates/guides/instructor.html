@@ -1,0 +1,36 @@
+{% extends "guides/base.html" %}
+{% block audience %}Instructor guide{% endblock %}
+{% block workspace_link %}<a href="{% url 'instructor-dashboard' %}">Open assigned courses</a>{% endblock %}
+{% block topics %}
+  <a href="#setup">Set up a course</a>
+  <a href="#mappings">Map outcomes</a>
+  <a href="#grades">Enter or import grades</a>
+  <a href="#review">Review results</a>
+  <a href="#exams">Check exam dates</a>
+{% endblock %}
+{% block tasks %}
+  <section class="entry" id="setup" tabindex="-1">
+    <h2>Set up a course</h2>
+    <p>In <a href="{% url 'instructor-dashboard' %}">Assigned courses</a>, check the course code and term. If the offering is missing, ask your department head to check the instructor assignment.</p>
+    <p>Open <strong>Learning outcomes</strong>. Give each outcome a unique number and a description, then select <strong>Save outcome</strong>. In <strong>Assessments and gradebook</strong>, enter the assessment title and its relative course grade weight. Select <strong>Save assessment</strong>.</p>
+  </section>
+  <section class="entry" id="mappings" tabindex="-1">
+    <h2>Map outcomes</h2>
+    <p>Beside an assessment, select <strong>Map learning outcomes</strong>. Choose the skill it measures, enter a mapping weight and select <strong>Save mapping</strong>. Repeat for each relevant outcome.</p>
+    <p>In <strong>Program outcome mappings</strong>, connect each learning outcome to the program outcomes it supports. A larger mapping weight gives the linked score more influence. Assessment weights control the course grade separately.</p>
+  </section>
+  <section class="entry" id="grades" tabindex="-1">
+    <h2>Enter or import grades</h2>
+    <p>Open the assessment’s <strong>Gradebook</strong>. Find a student by name or number, select <strong>Enter</strong> or <strong>Edit</strong>, and save a score from 0 to 100. Use <strong>View grade history</strong> on the grade entry page to check changes.</p>
+    <p>For a class, select <strong>Import grades from CSV</strong> and download the template. Use one row per student with <code>student_number,score</code>. Preview the current and new scores, correct any errors, then select <strong>Confirm import</strong> within 15 minutes.</p>
+  </section>
+  <section class="entry" id="review" tabindex="-1">
+    <h2>Review results</h2>
+    <p>Use <strong>Check course alerts</strong> to find missing mappings and unentered grades. Open <strong>Data health and outcome flow</strong> to trace links between assessments and outcomes.</p>
+    <p>Open <strong>Course performance report</strong> for averages and outcome scores. Check the number of scored students before interpreting an average.</p>
+  </section>
+  <section class="entry" id="exams" tabindex="-1">
+    <h2>Check exam dates</h2>
+    <p>In the <a href="{% url 'calendar' %}?view=exams">Exam schedule</a>, choose a term and select <strong>Apply</strong>. Open an exam for its time and room. Ask your department head to arrange or change an exam.</p>
+  </section>
+{% endblock %}

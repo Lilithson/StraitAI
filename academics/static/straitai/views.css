@@ -15,6 +15,7 @@
   .appearance + .account { margin-left: 0; }
   .signin .appearance { float: right; }
   .bar:has(.appearance) { column-gap: 1.3rem; flex-wrap: wrap; }
+  .bar:has(.guide-link) { column-gap: .8rem; }
   .visual-source { display: none !important; }
   .visual-tools, .modes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   .visual-tools { padding: .68rem var(--pad); border-top: var(--border); }
@@ -62,6 +63,9 @@
   .person .compare { width: 1rem; height: 1rem; padding: 0; min-height: 0; flex: none; cursor: pointer; accent-color: var(--indigo); }
   .person { flex-wrap: nowrap; }
   .dashboard section { min-width: 0; }
+}
+@media screen and (min-width: 73rem) {
+  .bar:has(.guide-link) { flex-wrap: nowrap; }
 }
 @media screen and (max-width: 48rem) {
   .bar:has(.appearance) { column-gap: .55rem; }

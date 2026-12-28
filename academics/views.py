@@ -54,6 +54,16 @@ def access_denied(request):
     return render(request, "403.html", status=403)
 
 
+@login_required
+@require_safe
+def how_to_use(request):
+    destination = "superuser" if request.user.is_superuser else workspace_name(request.user)
+    if not destination:
+        return render(request, "guides/access.html")
+    role = destination.split("-")[0]
+    return render(request, f"guides/{role}.html", {"workspace": f"workspace/{role}.html"})
+
+
 def student_enrollments(student):
     grades = Grade.objects.filter(enrollment__student=student, assessment_id=OuterRef("pk"))
     assessments = Assessment.objects.annotate(student_score=Subquery(grades.values("score")))

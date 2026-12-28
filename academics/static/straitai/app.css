@@ -283,6 +283,39 @@ details[open] > summary::after { transform: rotate(225deg); }
   .student-workspace .jump { gap: .2rem .5rem; }
   .student-workspace .jump a { font-size: var(--xs); gap: .25rem; }
 }
+.guide-link { margin-left: auto; white-space: nowrap; min-height: 2.25rem; }
+.guide-link + .appearance { margin-left: 0; }
+.guide-link[aria-current] { text-decoration: underline; }
+@media screen and (min-width: 73rem) {
+  .bar:has(.guide-link) .primary { gap: 1rem; }
+  .bar:has(.guide-link) .account { min-width: 0; }
+  .bar:has(.guide-link) .account > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar:has(.guide-link) .account button { margin-left: 0; }
+}
+.guide {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--gap);
+}
+.guide > .panel + .panel { margin-top: 0; }
+.guide .links a { padding-block: .75rem; }
+.guide-steps .entry { line-height: 1.6; }
+.guide-steps .entry:target { box-shadow: inset 3px 0 var(--indigo); background: var(--hover); }
+.guide-steps .entry p { max-width: 86ch; }
+.guide-steps .entry p + p { margin-top: .65rem; }
+@media screen and (max-width: 58rem) {
+  .guide { grid-template-columns: minmax(0, 1fr); }
+  .guide .links { display: flex; flex-wrap: wrap; padding: .35rem .75rem; gap: 0 1rem; }
+  .guide .links a { padding: .4rem 0; border: 0; color: var(--indigo); }
+  .guide .links a::after { transform: rotate(45deg); }
+}
+@media screen and (max-width: 44rem) {
+  .guide-link { font-size: var(--xs); }
+  .guide .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide .links a { align-items: center; gap: .35rem; }
+  .guide-steps .entry { font-size: var(--sm); }
+}
 @media (prefers-reduced-motion: no-preference) {
   a, button, summary, .pill, select, input, textarea, tr {
     transition: background-color var(--quick), border-color var(--quick), box-shadow var(--quick), color var(--quick);
