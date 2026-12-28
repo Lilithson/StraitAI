@@ -53,6 +53,27 @@ class CalendarTests(TestCase):
                         reverse("calendar-delete", args=[self.quiz.pk])
                     ).status_code, 403)
 
+    def test_month_bands_keep_overlaps_aligned_and_label_only_endpoints(self):
+        self.login("demo_head")
+        CalendarEvent.objects.create(
+            department=self.department, term=self.term, title="Grade submission",
+            start_date=date(2027, 1, 11), end_date=date(2027, 1, 27),
+        )
+        page = self.client.get(self.url, {"month": "2027-01-01", "day": "2027-01-18"})
+        weeks = page.context["weeks"]
+        finals = [band for week in weeks for band in week["bands"]
+                  if band["item"].title == "Final exam period"]
+        self.assertEqual([(band["first"], band["last"], band["starts"], band["ends"])
+                          for band in finals], [(1, 7, True, False), (1, 5, False, True)])
+        self.assertEqual(finals[0]["item"].lane, finals[1]["item"].lane)
+        self.assertContains(page, ">Final exam period</span>", count=1)
+        self.assertContains(page, ">Final exam period · Ends</span>", count=1)
+        entries = page.context["entries"]
+        self.assertEqual([item.title for item in entries], ["Final exam period", "Grade submission"])
+        self.assertNotEqual(entries[0].color, entries[1].color)
+        self.assertNotEqual(entries[0].lane, entries[1].lane)
+        self.assertContains(page, "calendar-band color-exam", count=2)
+
     def test_head_cannot_manage_another_department(self):
         head = get_user_model().objects.create_user(username="other_head")
         Department.objects.create(head=head, name="Physics", code="PHY")

@@ -1,6 +1,7 @@
 from calendar import Calendar, monthrange
 from dataclasses import dataclass
 from datetime import date, time, timedelta
+from zlib import crc32
 
 from django import forms
 from django.contrib.auth.decorators import login_required
@@ -64,6 +65,57 @@ def academic_entries(terms, events):
     return sorted(entries, key=lambda item: (item.start_date, item.start_time or time.min))
 
 
+def calendar_weeks(dates, entries):
+    # Keep each range on the same row across week boundaries. Reuse a row
+    # only after its previous event has ended.
+    lanes = []
+    for item in entries:
+        lane = next((i for i, previous in enumerate(lanes)
+                     if previous.end_date < item.start_date), len(lanes))
+        item.lane = lane
+        if item.offering:
+            item.color = "exam"
+        else:
+            preferred = crc32(item.title.encode()) % 6
+            used = {other.color for other in lanes if other.end_date >= item.start_date}
+            if lane < len(lanes) and (item.start_date - lanes[lane].end_date).days == 1:
+                used.add(lanes[lane].color)
+            item.color = preferred
+            for offset in range(6):
+                color = (preferred + offset) % 6
+                if color not in used:
+                    item.color = color
+                    break
+        if lane == len(lanes):
+            lanes.append(item)
+        else:
+            lanes[lane] = item
+
+    weeks = []
+    for week in dates:
+        bands = []
+        for item in entries:
+            if item.start_date > week[-1] or item.end_date < week[0]:
+                continue
+            bands.append({
+                "item": item,
+                "first": max(item.start_date, week[0]).isoweekday(),
+                "last": min(item.end_date, week[-1]).isoweekday(),
+                "starts": item.start_date >= week[0],
+                "ends": item.end_date <= week[-1],
+            })
+        weeks.append({
+            "days": [
+                (day, [band["item"] for band in bands
+                       if band["first"] <= day.isoweekday() <= band["last"]])
+                for day in week
+            ],
+            "bands": bands,
+            "rows": max((band["item"].lane + 1 for band in bands), default=1),
+        })
+    return weeks
+
+
 def parse_day(value):
     try:
         day = date.fromisoformat(value)
@@ -99,11 +151,7 @@ def calendar(request):
         context.update(
             previous=month - timedelta(days=1), following=last + timedelta(days=1),
             day=day,
-            weeks=[
-                [(day_date, [item for item in entries if item.start_date <= day_date <= item.end_date])
-                 for day_date in week]
-                for week in dates
-            ],
+            weeks=calendar_weeks(dates, entries),
             entries=[item for item in entries if item.start_date <= (day or last)
                      and item.end_date >= (day or month)],
         )
