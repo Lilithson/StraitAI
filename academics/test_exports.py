@@ -58,9 +58,13 @@ class ExportTests(TestCase):
         exam.grades.update(score=0)
         rows = self.read(1, section="assessments")
         self.assertEqual(len(rows), 2)
-        self.assertEqual(rows[0]["Item"], "'" + exam.title)
-        self.assertEqual(Decimal(rows[0]["Average / 100"]), 0)
-        self.assertEqual(rows[0]["Missing"], "1")
+        # Title ordering depends on the database collation.
+        by_item = {row["Item"]: row for row in rows}
+        escaped_title = "'" + exam.title
+        self.assertEqual(set(by_item), {escaped_title, "Project"})
+        exam_row = by_item[escaped_title]
+        self.assertEqual(Decimal(exam_row["Average / 100"]), 0)
+        self.assertEqual(exam_row["Missing"], "1")
         self.assertNotIn("assessments", {row["Section"] for row in self.read(1, section="outcomes")})
         for prefix in ("=", "+", "-", "@", "\t", "\r", "\n", " \ufeff=", "＠"):
             self.assertTrue(cell(prefix+"text").startswith("'"))
